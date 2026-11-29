@@ -151,6 +151,40 @@ export const EuropeMapView: React.FC<EuropeMapViewProps> = ({ onSelectComposer, 
   // 画面の上で名前が 10px 程度以上になるようにする（スマホでは 2 倍ほど大きく描く）
   const boost = Math.min(2.6, Math.max(1, 0.85 / pxScale));
   const sc = boost / k; // 拡大しても、札や文字の大きさが画面の上で変わらないようにするための倍率
+
+  // 主な都市の名前：重ならないように、下・上・右・左の順に置ける場所を探す（どこにも置けなければ名前は出さない）
+  const { cityLabels, cityBoxes } = useMemo(() => {
+    const size = 10 * sc;
+    const boxes: [number, number, number, number][] = [];
+    const hit = (b: [number, number, number, number]) => boxes.some(o => b[0] < o[2] && o[0] < b[2] && b[1] < o[3] && o[1] < b[3]);
+    const cities = Object.values(EUROPEAN_CITIES).map(city => {
+      const [x, y] = projectGeoToSvg(city.coordinates[0], city.coordinates[1]);
+      boxes.push([x - 3 * sc, y - 3 * sc, x + 3 * sc, y + 3 * sc]); // 点そのもの
+      return { id: city.id, name: city.nameJa, x, y };
+    });
+    const labels = cities.map(c => {
+      const w = c.name.length * size;
+      const gap = 4 * sc;
+      const tries: { x: number; y: number; anchor: 'middle' | 'start' | 'end'; box: [number, number, number, number] }[] = [
+        { x: c.x, y: c.y + gap + size * 0.85, anchor: 'middle', box: [c.x - w / 2, c.y + gap, c.x + w / 2, c.y + gap + size] },
+        { x: c.x, y: c.y - gap - size * 0.15, anchor: 'middle', box: [c.x - w / 2, c.y - gap - size, c.x + w / 2, c.y - gap] },
+        { x: c.x + gap, y: c.y + size * 0.35, anchor: 'start', box: [c.x + gap, c.y - size / 2, c.x + gap + w, c.y + size / 2] },
+        { x: c.x - gap, y: c.y + size * 0.35, anchor: 'end', box: [c.x - gap - w, c.y - size / 2, c.x - gap, c.y + size / 2] }
+      ];
+      const ok = tries.find(t => !hit(t.box));
+      if (ok) boxes.push(ok.box);
+      return { ...c, label: ok ? { x: ok.x, y: ok.y, anchor: ok.anchor } : null };
+    });
+    return { cityLabels: labels, cityBoxes: boxes };
+  }, [sc]);
+  // 都市の名前はスマホでは出さないので、そのときは地名の置き場所の邪魔にしない
+  const [isWide, setIsWide] = useState(() => typeof window !== 'undefined' && window.matchMedia('(min-width: 768px)').matches);
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 768px)');
+    const on = () => setIsWide(mq.matches);
+    mq.addEventListener('change', on);
+    return () => mq.removeEventListener('change', on);
+  }, []);
   // まとめ札・説明札の倍率。画面が小さいときは札が地図を覆ってしまうので、控えめにする
   const popupZoom = Math.min(POPUP_ZOOM, Math.max(1, 1.0 / (boost * pxScale)));
   // 地図が画面上で小さい（おおよそスマホ）ときは、まとめ札をたたむ
@@ -920,28 +954,27 @@ export const EuropeMapView: React.FC<EuropeMapViewProps> = ({ onSelectComposer, 
             })}
 
             {/* 川・湖・山脈・国や海の名前 */}
-            <MapBackdrop sc={sc} labelSc={Math.min(boost, 1.5) / k} k={k} />
+            <MapBackdrop sc={sc} labelSc={Math.min(boost, 1.5) / k} k={k} reserved={isWide ? cityBoxes : undefined} />
 
-            {/* European Cities Reference Dots & Names */}
-            {Object.values(EUROPEAN_CITIES).map(city => {
-              const [cx, cy] = projectGeoToSvg(city.coordinates[0], city.coordinates[1]);
-              return (
-                <g key={city.id} className="opacity-80 pointer-events-none max-md:hidden">
-                  <circle cx={cx} cy={cy} r={2.5 * sc} fill="#9c8e7d" />
+            {/* 主な都市の点と名前（名前どうしが重ならない位置に置き、置けなければ点だけ） */}
+            {cityLabels.map(c => (
+              <g key={c.id} className="opacity-80 pointer-events-none max-md:hidden">
+                <circle cx={c.x} cy={c.y} r={2.5 * sc} fill="#9c8e7d" />
+                {c.label && (
                   <text
-                    x={cx}
-                    y={cy + 10 * sc}
-                    textAnchor="middle"
+                    x={c.label.x}
+                    y={c.label.y}
+                    textAnchor={c.label.anchor}
                     fontSize={10 * sc}
                     fill="#b8aa98"
                     fontFamily="sans-serif"
                     fontWeight="500"
                   >
-                    {city.nameJa}
+                    {c.name}
                   </text>
-                </g>
-              );
-            })}
+                )}
+              </g>
+            ))}
 
             {/* 引っ越し・旅立ちの年は、前の滞在先からの点線の矢印で「移動」を見せる */}
             {composerMapData

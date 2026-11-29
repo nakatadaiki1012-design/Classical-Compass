@@ -3,8 +3,8 @@ import { yearText, yearTick } from '../utils/yearLabel';
 import { COMPOSERS, getVisibleComposers } from '../data/composers';
 import { EUROPEAN_CITIES } from '../data/cities';
 import { ERAS, getEraById } from '../data/eras';
-import { EUROPE_COUNTRY_PATHS } from '../data/europePaths';
 import { MapBackdrop } from './MapBackdrop';
+import { MapLand } from './MapLand';
 import { ComposerPortrait } from './ComposerPortrait';
 import { MapPersonPopup } from './MapPersonPopup';
 import { useBackClose } from '../utils/backStack';
@@ -896,10 +896,6 @@ export const EuropeMapView: React.FC<EuropeMapViewProps> = ({ onSelectComposer, 
             textRendering="geometricPrecision"
           >
             <defs>
-              <radialGradient id="oceanGlow" cx="50%" cy="50%" r="50%">
-                <stop offset="0%" stopColor="#0d2033" />
-                <stop offset="100%" stopColor="#081623" />
-              </radialGradient>
 
               <marker id="moveArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
                 <path d="M 0 0 L 10 5 L 0 10 z" fill="#e6b95c" />
@@ -910,35 +906,18 @@ export const EuropeMapView: React.FC<EuropeMapViewProps> = ({ onSelectComposer, 
               </filter>
             </defs>
 
-            {/* Ocean / Background（左右に広げた分も含めて塗る） */}
-            <rect x={-4000} y={-4000} width={9000} height={9000} fill="#081623" />
-            <rect width={SVG_W} height={SVG_H} fill="url(#oceanGlow)" />
+            {/* 海と陸（国ごとの塗り分け） */}
+            <MapLand sc={sc} idPrefix="main" interactive />
 
-            {/* 緯度・経度の目盛り線（5度ごとの緯度線、10度ごとの経度線） */}
+            {/* 緯度・経度の目盛り線（5度ごとの緯度線、10度ごとの経度線。古い地図のように陸の上にも薄く） */}
             {[40, 45, 50, 55, 60].map(lat => {
               const y = projectGeoToSvg(0, lat)[1];
-              return <line key={`lat-${lat}`} x1="0" y1={y} x2={SVG_W} y2={y} stroke="#16293b" strokeWidth="1" strokeDasharray="3 5" />;
+              return <line key={`lat-${lat}`} x1="0" y1={y} x2={SVG_W} y2={y} stroke="#3a6a90" strokeWidth={0.7 * sc} strokeDasharray={`${3 * sc} ${5 * sc}`} opacity={0.3} className="pointer-events-none" />;
             })}
             {[-10, 0, 10, 20, 30, 40].map(lon => {
               const x = projectGeoToSvg(lon, 0)[0];
-              return <line key={`lon-${lon}`} x1={x} y1="0" x2={x} y2={SVG_H} stroke="#16293b" strokeWidth="1" strokeDasharray="3 5" />;
+              return <line key={`lon-${lon}`} x1={x} y1="0" x2={x} y2={SVG_H} stroke="#3a6a90" strokeWidth={0.7 * sc} strokeDasharray={`${3 * sc} ${5 * sc}`} opacity={0.3} className="pointer-events-none" />;
             })}
-
-            {/* European Country Outlines */}
-            <g id="european-countries-accurate">
-              {EUROPE_COUNTRY_PATHS.map((country, idx) => (
-                <path
-                  key={idx}
-                  d={country.d}
-                  fill="#2a2219"
-                  stroke="#5a4a37"
-                  strokeWidth={1.1 * sc}
-                  className="hover:fill-[#33291e] transition-colors"
-                >
-                  <title>{country.name}</title>
-                </path>
-              ))}
-            </g>
 
             {/* 川・湖・山脈・国や海の名前 */}
             <MapBackdrop sc={sc} labelSc={Math.min(boost, 1.5) / k} k={k} />

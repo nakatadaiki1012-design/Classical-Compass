@@ -11,16 +11,18 @@ interface Props {
   sc: number;
   k: number;
   labelSc?: number;
+  /** ほかの文字（都市名など）がすでに置かれている場所。ここには地名を置かない */
+  reserved?: [number, number, number, number][];
 }
 
 type Box = [number, number, number, number];
 const overlaps = (a: Box, b: Box) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
 
-const MapBackdropBase: React.FC<Props> = ({ sc, k, labelSc = sc }) => {
+const MapBackdropBase: React.FC<Props> = ({ sc, k, labelSc = sc, reserved }) => {
   const level = k >= 2.4 ? 3 : k >= 1.5 ? 2 : 1;
 
   // 文字が重ならないように、置ける名前だけを選ぶ（海 → 国名 → 川・山脈 の順に優先）
-  const taken: Box[] = [];
+  const taken: Box[] = [...(reserved ?? [])];
   const place = (t: string, x: number, y: number, size: number, spacing: number) => {
     const w = t.length * size * (1 + spacing) * 0.5 + size * 0.4;
     const h = size * 0.62;

@@ -3,18 +3,44 @@
 /* とても大きい画面（横1800px以上）用の区切り。3xl: で使う */
 @theme {
   --breakpoint-3xl: 112.5rem;
+  /*
+   * 書体
+   * 本文・ボタン …… 欧文 Inter ＋ 和文 Zen Kaku Gothic New（すっきりした現代的なゴシック）
+   * 見出し・題名 …… 欧文 Cormorant Garamond ＋ 和文 Zen Old Mincho（クラシックらしい上品な明朝）
+   * 年・数字 …… Inter の等幅数字（桁がそろう）
+   */
+  --font-sans: "Inter", "Zen Kaku Gothic New", "Hiragino Sans", "Noto Sans JP", system-ui, sans-serif;
+  --font-serif: "Cormorant Garamond", "Zen Old Mincho", "Hiragino Mincho ProN", "Noto Serif JP", serif;
+  --font-mono: "Inter", "Zen Kaku Gothic New", "Hiragino Sans", system-ui, sans-serif;
 }
 
 @layer base {
   :root {
-    --font-serif: "Cormorant Garamond", "Shippori Mincho", Georgia, serif;
-    --font-display: "Cinzel", "Shippori Mincho", serif;
-    --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+    --font-display: "Cormorant Garamond", "Zen Old Mincho", "Hiragino Mincho ProN", "Noto Serif JP", serif;
   }
+  body {
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    /* 日本語に、にせの斜体・太字をかけない（斜体は欧文だけに効く） */
+    font-synthesis: none;
+  }
+  /* 見出しやボタンは、かなの字間を詰めて引きしめる（本文は読みやすさのため詰めない） */
+  h1, h2, h3, h4, h5, button, nav, .font-classical-display {
+    font-feature-settings: "palt" 1;
+  }
+}
+
+/* 年や時間は、桁がそろう数字で */
+.font-mono {
+  font-variant-numeric: tabular-nums lining-nums;
+  letter-spacing: 0;
 }
 
 .font-classical-display {
   font-family: var(--font-display);
+  font-variant-numeric: lining-nums;
 }
 
 .font-classical-serif {

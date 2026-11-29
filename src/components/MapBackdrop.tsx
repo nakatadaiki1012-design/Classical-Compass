@@ -38,12 +38,12 @@ const MapBackdropBase: React.FC<Props> = ({ sc, k, labelSc = sc, reserved }) => 
     .map(l => {
       const st =
         l.k === 'c'
-          ? { size: l.lv === 1 ? 13 : 10, fill: '#b9a78c', spacing: 0.3, weight: 700, italic: false, opacity: 0.6 }
+          ? { size: l.lv === 1 ? 13 : 10.5, fill: '#b9a78c', spacing: 0.35, weight: 700, serif: true, opacity: 0.7 }
           : l.k === 's'
-            ? { size: l.lv === 1 ? 11 : 9, fill: '#6a9cc4', spacing: 0.35, weight: 500, italic: true, opacity: 0.9 }
+            ? { size: l.lv === 1 ? 11.5 : 9.5, fill: '#6a9cc4', spacing: 0.45, weight: 500, serif: true, opacity: 0.95 }
             : l.k === 'm'
-              ? { size: 8.5, fill: '#a89270', spacing: 0.12, weight: 500, italic: false, opacity: 0.8 }
-              : { size: 8, fill: '#7fb0d8', spacing: 0.05, weight: 500, italic: true, opacity: 0.9 };
+              ? { size: 8.5, fill: '#a89270', spacing: 0.15, weight: 500, serif: false, opacity: 0.85 }
+              : { size: 8, fill: '#7fb0d8', spacing: 0.08, weight: 500, serif: false, opacity: 0.95 };
       return { ...l, st, size: st.size * labelSc };
     })
     .filter(l => place(l.t, l.x, l.y, l.size, l.st.spacing));
@@ -65,11 +65,10 @@ const MapBackdropBase: React.FC<Props> = ({ sc, k, labelSc = sc, reserved }) => 
           textAnchor="middle"
           fontSize={l.size}
           fontWeight={l.st.weight}
-          fontStyle={l.st.italic ? 'italic' : undefined}
           letterSpacing={`${l.st.spacing}em`}
           fill={l.st.fill}
           opacity={l.st.opacity}
-          fontFamily="sans-serif"
+          style={{ fontFamily: l.st.serif ? 'var(--font-display)' : 'var(--font-sans)' }}
         >
           {l.t}
         </text>

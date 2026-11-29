@@ -967,7 +967,7 @@ export const EuropeMapView: React.FC<EuropeMapViewProps> = ({ onSelectComposer, 
                     textAnchor={c.label.anchor}
                     fontSize={10 * sc}
                     fill="#b8aa98"
-                    fontFamily="sans-serif"
+                    style={{ fontFamily: 'var(--font-sans)' }}
                     fontWeight="500"
                   >
                     {c.name}

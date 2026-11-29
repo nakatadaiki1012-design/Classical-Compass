@@ -4,7 +4,7 @@ import { createPortal } from 'react-dom';
 import { BookOpen, ChevronLeft, ChevronRight, Globe2, Lightbulb, Loader2, Pause, Play, PlayCircle, Square, Volume2, X } from 'lucide-react';
 import { Composer, Composition } from '../types';
 import { getStory, StoryChapter } from '../data/stories';
-import { EUROPE_COUNTRY_PATHS } from '../data/europePaths';
+import { MapLand } from './MapLand';
 import { MapBackdrop } from './MapBackdrop';
 import { SVG_H, SVG_W, isOffMapLonLat, projectGeoToSvg } from '../data/mapProjection';
 import { getEraById } from '../data/eras';
@@ -154,10 +154,7 @@ const StoryMap: React.FC<{ composer: Composer; chapters: StoryChapter[]; index: 
         className="w-full h-full block"
         aria-label={`${composer.shortName}の足どりの地図`}
       >
-        <rect x={-4000} y={-4000} width={9000} height={9000} fill="#0b1c2c" />
-        {EUROPE_COUNTRY_PATHS.map((c, i) => (
-          <path key={i} d={c.d} fill="#2a2219" stroke="#5a4a37" strokeWidth={0.9 * s} />
-        ))}
+        <MapLand sc={s} idPrefix="story" />
         <MapBackdrop sc={s} labelSc={Math.min(boost, 1.5) / cam.k} k={cam.k} />
 
         {/* これまでの足どり */}

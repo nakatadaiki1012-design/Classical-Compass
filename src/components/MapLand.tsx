@@ -1,6 +1,7 @@
 import React from 'react';
 import { EUROPE_COUNTRY_PATHS } from '../data/europePaths';
 import { COUNTRY_COLOR } from '../data/countryColors';
+import { COAST_GLOW_INNER, COAST_GLOW_OUTER } from '../data/coastGlow';
 import { SVG_H, SVG_W } from '../data/mapProjection';
 
 /**
@@ -17,9 +18,6 @@ const PALETTE = ['#2e2619', '#252c1d', '#302321', '#28253a', '#1f2c2d'];
 /** ヨーロッパの外（北アフリカ・中東）は控えめな色に */
 const OUTSIDE = new Set(['Iran', 'イラク', 'シリア', 'ヨルダン', 'レバノン', 'イスラエル', 'アルジェリア', 'モロッコ', 'チュニジア']);
 const OUTSIDE_FILL = '#1d1a16';
-
-/** 海岸のさざ波用に、すべての陸の形を1本にまとめたもの */
-const ALL_LAND = EUROPE_COUNTRY_PATHS.map(c => c.d).join('');
 
 const MapLandBase: React.FC<{ sc: number; idPrefix?: string; interactive?: boolean }> = ({ sc, idPrefix = 'land', interactive = false }) => {
   const glow = `${idPrefix}-ocean-glow`;
@@ -50,11 +48,10 @@ const MapLandBase: React.FC<{ sc: number; idPrefix?: string; interactive?: boole
       <rect x={-SVG_W} y={-SVG_H} width={SVG_W * 3} height={SVG_H * 3} fill={`url(#${glow})`} />
       <rect x={-SVG_W} y={-SVG_H} width={SVG_W * 3} height={SVG_H * 3} fill={`url(#${waves})`} opacity={0.35} />
 
-      {/* 海岸のさざ波（陸のまわりに、薄い輪を何重かに） */}
-      <g className="pointer-events-none" fill="none" strokeLinejoin="round">
-        <path d={ALL_LAND} stroke="#1d4669" strokeWidth={22 * sc} opacity={0.18} />
-        <path d={ALL_LAND} stroke="#235078" strokeWidth={12 * sc} opacity={0.28} />
-        <path d={ALL_LAND} stroke="#2d6189" strokeWidth={5 * sc} opacity={0.45} />
+      {/* 海岸のさざ波（陸のまわりの薄い帯。太い線で描くと動かすたびに重いので、あらかじめ作った形を塗るだけ） */}
+      <g className="pointer-events-none">
+        <path d={COAST_GLOW_OUTER} fill="#1d4669" opacity={0.3} />
+        <path d={COAST_GLOW_INNER} fill="#235078" opacity={0.4} />
       </g>
 
       {/* 国ごとの塗り分け */}

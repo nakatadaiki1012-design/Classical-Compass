@@ -5,6 +5,7 @@ import { EUROPEAN_CITIES } from '../data/cities';
 import { ERAS, getEraById } from '../data/eras';
 import { MapBackdrop } from './MapBackdrop';
 import { MapLand } from './MapLand';
+import { YearSlider } from './YearSlider';
 import { ComposerPortrait } from './ComposerPortrait';
 import { MapPersonPopup } from './MapPersonPopup';
 import { useBackClose } from '../utils/backStack';
@@ -923,14 +924,7 @@ export const EuropeMapView: React.FC<EuropeMapViewProps> = ({ onSelectComposer, 
           >
             −1
           </button>
-          <input
-            type="range"
-            min={-600}
-            max={2030}
-            value={currentYear}
-            onChange={e => setCurrentYear(parseInt(e.target.value, 10))}
-            className="flex-1 min-w-0 h-2 bg-[#2a241c] accent-[#c99738] rounded-lg cursor-pointer transition-all"
-          />
+          <YearSlider year={currentYear} onChange={setCurrentYear} className="h-2 bg-[#2a241c]" />
           <button
             onClick={() => setCurrentYear(y => Math.max(-600, Math.min(2030, y + 1)))}
             className="px-1.5 py-0.5 rounded bg-[#1e1711] hover:bg-[#2b2118] border border-[#3d3021] text-[#bdb1a1] hover:text-[#f5ebd9] text-[11px] font-mono shrink-0"

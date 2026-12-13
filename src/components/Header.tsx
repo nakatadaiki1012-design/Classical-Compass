@@ -99,7 +99,7 @@ export const Header: React.FC<HeaderProps> = ({ currentView, onViewChange }) => 
           aria-label="世界の音楽の表示を切り替える"
           className={`${japanLevel === 'only' ? 'hidden' : ''} shrink-0 px-1 min-[360px]:px-1.5 lg:px-2.5 py-1 rounded-md border text-[12px] font-bold whitespace-nowrap transition-colors ${
             worldMode
-              ? 'bg-[#2563eb] border-[#2563eb] text-white'
+              ? 'bg-[#3c6491] border-[#3c6491] text-white'
               : 'bg-[#1e1a16] border-[#2e2924] text-[#bdb1a1] hover:text-[#f5ebd9]'
           }`}
         >

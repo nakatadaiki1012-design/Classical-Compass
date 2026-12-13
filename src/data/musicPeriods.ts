@@ -24,7 +24,7 @@ export interface MusicPeriod {
 
 export const MUSIC_PERIODS: MusicPeriod[] = [
   {
-    id: 'ancient', region: 'west', name: '古代ギリシア・ローマの音楽', start: -800, end: 400, color: '#6b7280',
+    id: 'ancient', region: 'west', name: '古代ギリシア・ローマの音楽', start: -800, end: 400, color: '#857c70',
     mainstream: '歌と詩、竪琴（リラ）や二重笛（アウロス）の演奏',
     summary: '音楽（ムーシケー）は詩・舞踊と一体で、教育や宗教儀式、演劇（ギリシア悲劇）に欠かせないものだった。ピタゴラスは音の高さと弦の長さの比を発見し、音楽は「数の学問」とも考えられた。',
     terms: [
@@ -44,7 +44,7 @@ export const MUSIC_PERIODS: MusicPeriod[] = [
     composerIds: [], otherPeople: ['ピタゴラス', 'アリストクセノス', 'ボエティウス']
   },
   {
-    id: 'chant', region: 'west', name: '初期中世：グレゴリオ聖歌の時代', start: 400, end: 1000, color: '#7c3aed',
+    id: 'chant', region: 'west', name: '初期中世：グレゴリオ聖歌の時代', start: 400, end: 1000, color: '#5e4685',
     mainstream: 'ラテン語の単旋律聖歌（グレゴリオ聖歌）',
     summary: 'キリスト教の礼拝で歌われる、伴奏のない一本の旋律（単旋律）の聖歌が音楽の中心だった。聖歌は口伝えで広まり、9世紀ごろにネウマ（音の上下を示す記号）で書き留められるようになった。',
     terms: [
@@ -63,7 +63,7 @@ export const MUSIC_PERIODS: MusicPeriod[] = [
     composerIds: [], otherPeople: ['グレゴリウス1世（伝承）']
   },
   {
-    id: 'romanesque', region: 'west', name: '中世盛期：ヒルデガルトとトルバドゥール', start: 1000, end: 1150, color: '#8b5cf6',
+    id: 'romanesque', region: 'west', name: '中世盛期：ヒルデガルトとトルバドゥール', start: 1000, end: 1150, color: '#6a4f8c',
     mainstream: '聖歌、初期の多声音楽、吟遊詩人の世俗歌',
     summary: '修道院の聖歌に加え、貴族の宮廷では南フランスのトルバドゥール（吟遊詩人）が恋愛を歌った。グイド・ダレッツォは譜線と音名の工夫で、楽譜を使った音楽教育の道を開いた。',
     terms: [
@@ -80,7 +80,7 @@ export const MUSIC_PERIODS: MusicPeriod[] = [
     composerIds: ['hildegard'], otherPeople: ['グイド・ダレッツォ', 'ギヨーム9世']
   },
   {
-    id: 'notre-dame', region: 'west', name: 'ノートルダム楽派（アルス・アンティクア）', start: 1150, end: 1280, color: '#a78bfa',
+    id: 'notre-dame', region: 'west', name: 'ノートルダム楽派（アルス・アンティクア）', start: 1150, end: 1280, color: '#8668a6',
     mainstream: '3〜4声の多声音楽（オルガヌム、モテット）',
     summary: 'パリのノートルダム大聖堂で、聖歌に複数の声を重ねる多声音楽が大きく発展した。レオナンとペロタンが代表で、リズムの型（リズム・モード）が整えられ、後のモテットが生まれた。',
     terms: [
@@ -101,7 +101,7 @@ export const MUSIC_PERIODS: MusicPeriod[] = [
     composerIds: [], otherPeople: ['レオナン', 'ペロタン', 'ウィネ・ド・ヴェルサイユ']
   },
   {
-    id: 'ars-nova', region: 'west', name: 'アルス・ノーヴァ（14世紀）', start: 1280, end: 1400, color: '#8b5cf6',
+    id: 'ars-nova', region: 'west', name: 'アルス・ノーヴァ（14世紀）', start: 1280, end: 1400, color: '#6a4f8c',
     mainstream: '複雑なリズムの多声曲（モテット、世俗歌曲）',
     summary: 'フランスやイタリアで、新しい記譜法とリズムを使い、世俗歌曲を含む多声音楽が盛んになった。宗教音楽だけでなく、恋愛を歌う世俗曲が洗練された。マショーが代表。',
     terms: [
@@ -122,7 +122,7 @@ export const MUSIC_PERIODS: MusicPeriod[] = [
     composerIds: ['machaut'], otherPeople: ['フィリップ・ド・ヴィトリ', 'フランチェスコ・ランディーニ']
   },
   {
-    id: 'burgundian', region: 'west', name: 'ブルゴーニュ楽派（初期ルネサンス）', start: 1400, end: 1480, color: '#10b981',
+    id: 'burgundian', region: 'west', name: 'ブルゴーニュ楽派（初期ルネサンス）', start: 1400, end: 1480, color: '#4b7a5c',
     mainstream: '3声の歌曲、通作ミサ曲、モテット',
     summary: 'ブルゴーニュ公国の宮廷を中心に、3声の歌曲やミサ曲が洗練された。イギリスの作曲家ダンスタブルの響き（3度・6度を多く使う甘い和声）がヨーロッパ大陸に伝わり、ルネサンス音楽の土台となった。',
     terms: [
@@ -141,7 +141,7 @@ export const MUSIC_PERIODS: MusicPeriod[] = [
     composerIds: ['dufay'], otherPeople: ['ジル・バンショワ', 'ジョン・ダンスタブル']
   },
   {
-    id: 'franco-flemish', region: 'west', name: 'フランドル楽派（フランコ・フランドル楽派）', start: 1450, end: 1600, color: '#34d399',
+    id: 'franco-flemish', region: 'west', name: 'フランドル楽派（フランコ・フランドル楽派）', start: 1450, end: 1600, color: '#679676',
     mainstream: '4声以上の無伴奏合唱（ミサ曲・モテット）、模倣対位法',
     summary: '現在のベルギー・北フランス・オランダに当たるフランドル地方出身の作曲家たちが、約150年にわたってヨーロッパ各地の宮廷や教会で活躍した。声部が次々に同じ旋律を模倣しあう「通模倣様式」を完成させ、ルネサンス音楽の中心となった。',
     terms: [
@@ -166,7 +166,7 @@ export const MUSIC_PERIODS: MusicPeriod[] = [
     composerIds: ['josquin', 'lassus'], otherPeople: ['オケゲム', 'オブレヒト', 'アドリアン・ウィラールト', 'ゴンベール']
   },
   {
-    id: 'renaissance-late', region: 'west', name: '後期ルネサンス（ローマ楽派・ヴェネツィア楽派・マドリガーレ）', start: 1520, end: 1610, color: '#10b981',
+    id: 'renaissance-late', region: 'west', name: '後期ルネサンス（ローマ楽派・ヴェネツィア楽派・マドリガーレ）', start: 1520, end: 1610, color: '#4b7a5c',
     mainstream: '教会の合唱曲、イタリアのマドリガーレ、器楽の発展',
     summary: '宗教改革と対抗宗教改革の時代。ローマではパレストリーナが「清らかな」教会音楽の手本を示し、ヴェネツィアではサン・マルコ大聖堂で華やかな複合唱様式が生まれた。世俗曲ではマドリガーレが花開いた。',
     terms: [
@@ -189,7 +189,7 @@ export const MUSIC_PERIODS: MusicPeriod[] = [
     composerIds: ['palestrina', 'tallis', 'byrd', 'victoria', 'gesualdo', 'lassus'], otherPeople: ['アンドレア・ガブリエリ', 'ジョヴァンニ・ガブリエリ', 'ルカ・マレンツィオ']
   },
   {
-    id: 'early-baroque', region: 'west', name: '初期バロック', start: 1600, end: 1680, color: '#f59e0b',
+    id: 'early-baroque', region: 'west', name: '初期バロック', start: 1600, end: 1680, color: '#a8772b',
     mainstream: 'オペラ、オラトリオ、通奏低音をもつ独唱曲',
     summary: '古代ギリシアの劇を復興しようとした人びと（フィレンツェのカメラータ）が、歌手がひとりで語るように歌う「モノディー」を生み、オペラが誕生した。伴奏には通奏低音が使われ、感情を表現することが重視された。',
     terms: [
@@ -213,7 +213,7 @@ export const MUSIC_PERIODS: MusicPeriod[] = [
     composerIds: ['monteverdi', 'schutz', 'lully', 'gesualdo'], otherPeople: ['ペーリ', 'カッチーニ', 'フレスコバルディ', 'カリッシミ']
   },
   {
-    id: 'late-baroque', region: 'west', name: '後期バロック', start: 1680, end: 1750, color: '#f59e0b',
+    id: 'late-baroque', region: 'west', name: '後期バロック', start: 1680, end: 1750, color: '#a8772b',
     mainstream: '協奏曲、フーガ、組曲、オラトリオ、オペラ・セリア',
     summary: '長調・短調の調性体系が確立し、バッハ、ヘンデル、ヴィヴァルディらが、協奏曲、フーガ、オラトリオ、組曲などの傑作を残した。ヴァイオリン族の名器が登場し、1700年ごろにクリストフォリがピアノを発明した。',
     terms: [
@@ -237,7 +237,7 @@ export const MUSIC_PERIODS: MusicPeriod[] = [
     composerIds: ['bach', 'handel', 'vivaldi', 'scarlatti', 'telemann', 'corelli', 'purcell', 'couperin', 'rameau', 'pachelbel'], otherPeople: ['クリストフォリ']
   },
   {
-    id: 'galant', region: 'west', name: 'ギャラント様式・前古典派', start: 1730, end: 1775, color: '#38bdf8',
+    id: 'galant', region: 'west', name: 'ギャラント様式・前古典派', start: 1730, end: 1775, color: '#5b8fae',
     mainstream: '簡素で優美な旋律、喜劇オペラ、初期の交響曲',
     summary: 'バロックの複雑な対位法から、旋律が主役の明るく簡素な音楽へ移り変わった。多感様式やマンハイム楽派、オペラ・ブッファの人気が、のちの古典派の土台となった。',
     terms: [
@@ -256,7 +256,7 @@ export const MUSIC_PERIODS: MusicPeriod[] = [
     composerIds: ['pergolesi', 'cpe-bach', 'gluck', 'boccherini'], otherPeople: ['ヨハン・シュターミッツ', 'J.C.バッハ']
   },
   {
-    id: 'classical', region: 'west', name: '古典派（ウィーン古典派）', start: 1750, end: 1820, color: '#3b82f6',
+    id: 'classical', region: 'west', name: '古典派（ウィーン古典派）', start: 1750, end: 1820, color: '#5880ab',
     mainstream: '交響曲、弦楽四重奏曲、ピアノ・ソナタ、協奏曲、オペラ',
     summary: 'ウィーンを中心にハイドン、モーツァルト、ベートーヴェンが、ソナタ形式を土台にした交響曲・弦楽四重奏曲・ソナタ・協奏曲などの傑作を生んだ。市民が聴衆として参加する公開演奏会が広がった。',
     terms: [
@@ -278,7 +278,7 @@ export const MUSIC_PERIODS: MusicPeriod[] = [
     composerIds: ['haydn', 'mozart', 'beethoven', 'salieri', 'boccherini', 'gluck'], otherPeople: []
   },
   {
-    id: 'romantic', region: 'west', name: 'ロマン派', start: 1820, end: 1900, color: '#ef4444',
+    id: 'romantic', region: 'west', name: 'ロマン派', start: 1820, end: 1900, color: '#b25360',
     mainstream: 'ピアノ小品、歌曲（リート）、交響詩、オペラ、大規模な交響曲',
     summary: '感情や個人の内面、自然、物語の表現を重視する時代。ピアノの改良で、ショパンやリストらが名人芸を披露した。シューベルトに始まるリート（芸術歌曲）、リストの交響詩、ワーグナーの楽劇など、新しい形が次々に生まれた。',
     terms: [
@@ -302,7 +302,7 @@ export const MUSIC_PERIODS: MusicPeriod[] = [
     composerIds: ['schubert', 'chopin', 'schumann', 'liszt', 'mendelssohn', 'wagner', 'verdi', 'brahms', 'berlioz', 'rossini', 'donizetti', 'weber', 'paganini', 'clara-schumann', 'bizet', 'saint-saens', 'strauss-jr'], otherPeople: ['ベッリーニ']
   },
   {
-    id: 'nationalism', region: 'west', name: '国民楽派', start: 1830, end: 1920, color: '#ec4899',
+    id: 'nationalism', region: 'west', name: '国民楽派', start: 1830, end: 1920, color: '#a4536f',
     mainstream: '民謡や民族舞曲、自国の歴史・神話を題材にした音楽',
     summary: '自国の民謡や舞曲、歴史を題材に、民族の個性を音楽で表す動き。ロシアでは「5人組」、ボヘミアではスメタナやドヴォルザーク、北欧ではグリーグやシベリウスらが活躍した。',
     terms: [
@@ -322,7 +322,7 @@ export const MUSIC_PERIODS: MusicPeriod[] = [
     composerIds: ['smetana', 'dvorak', 'grieg', 'sibelius', 'mussorgsky', 'rimsky-korsakov', 'tchaikovsky', 'elgar', 'bartok'], otherPeople: ['グリンカ', 'ボロディン', 'バラキレフ']
   },
   {
-    id: 'late-romantic', region: 'west', name: '後期ロマン派', start: 1860, end: 1920, color: '#a855f7',
+    id: 'late-romantic', region: 'west', name: '後期ロマン派', start: 1860, end: 1920, color: '#91699a',
     mainstream: '巨大な交響曲、楽劇、壮大な管弦楽、ヴェリスモ・オペラ',
     summary: 'オーケストラが巨大になり、和声が複雑になった時代。ワーグナーが調性の限界に挑み、ブルックナーやマーラーが長大な交響曲を書いた。オペラではプッチーニらのヴェリスモ（写実主義）が広がった。',
     terms: [
@@ -339,7 +339,7 @@ export const MUSIC_PERIODS: MusicPeriod[] = [
     composerIds: ['wagner', 'bruckner', 'mahler', 'richard-strauss', 'puccini', 'rachmaninoff', 'tchaikovsky', 'faure'], otherPeople: []
   },
   {
-    id: 'impressionism', region: 'west', name: '印象派', start: 1890, end: 1920, color: '#14b8a6',
+    id: 'impressionism', region: 'west', name: '印象派', start: 1890, end: 1920, color: '#3c8180',
     mainstream: '色彩的な管弦楽、ピアノ曲、全音音階',
     summary: '絵画の印象派と同じ頃のフランスで、はっきりした形や感情の表現よりも、光や空気、水などの雰囲気を音で描く音楽が現れた。ドビュッシーが中心で、ラヴェルも活躍した。',
     terms: [
@@ -357,7 +357,7 @@ export const MUSIC_PERIODS: MusicPeriod[] = [
     composerIds: ['debussy', 'ravel', 'satie', 'faure'], otherPeople: []
   },
   {
-    id: 'modern-early', region: 'west', name: '20世紀前半（無調・新古典主義・原始主義）', start: 1900, end: 1945, color: '#f43f5e',
+    id: 'modern-early', region: 'west', name: '20世紀前半（無調・新古典主義・原始主義）', start: 1900, end: 1945, color: '#a8495b',
     mainstream: '無調・十二音技法、新古典主義、民族音楽の再発見、ジャズの影響',
     summary: '伝統的な調性が崩れ、さまざまな新しい表現が生まれた。シェーンベルクの無調・十二音技法、ストラヴィンスキーの原始的なリズムと新古典主義、バルトークの民族音楽研究など。ジャズやラジオ、レコードの普及も大きな影響を与えた。',
     terms: [
@@ -379,7 +379,7 @@ export const MUSIC_PERIODS: MusicPeriod[] = [
     composerIds: ['stravinsky', 'schoenberg', 'bartok', 'prokofiev', 'shostakovich', 'gershwin', 'holst', 'ravel'], otherPeople: ['ベルク', 'ヴェーベルン', 'ヒンデミット']
   },
   {
-    id: 'contemporary', region: 'west', name: '現代音楽（1945年〜）', start: 1945, end: 2030, color: '#f97316',
+    id: 'contemporary', region: 'west', name: '現代音楽（1945年〜）', start: 1945, end: 2030, color: '#b0703d',
     mainstream: '電子音楽、偶然性の音楽、ミニマル・ミュージック、映画・ゲーム音楽',
     summary: '第二次世界大戦後、音のあらゆる要素を数学的に管理する総音列主義、テープを使うミュジーク・コンクレート、偶然性の音楽、ミニマル・ミュージックなど、実験的な試みが広がった。クラシックと、ポピュラー音楽・映画音楽の境界も薄れていった。',
     terms: [
@@ -401,7 +401,7 @@ export const MUSIC_PERIODS: MusicPeriod[] = [
 
   // ---- 日本音楽史 ----
   {
-    id: 'jp-ancient', region: 'japan', name: '日本：雅楽と古代の音楽', start: 600, end: 1100, color: '#b91c1c',
+    id: 'jp-ancient', region: 'japan', name: '日本：雅楽と古代の音楽', start: 600, end: 1100, color: '#7f2f3a',
     mainstream: '雅楽（宮廷音楽）、声明（仏教の歌）、民謡・神楽',
     summary: '大陸（中国・朝鮮半島）から伝わった音楽と舞が、宮廷音楽「雅楽」として整えられた。奈良の大仏開眼（752年）でも各国の楽舞が演じられた。仏教の読経に旋律をつけた声明も広まった。',
     terms: [
@@ -422,7 +422,7 @@ export const MUSIC_PERIODS: MusicPeriod[] = [
     composerIds: [], otherPeople: []
   },
   {
-    id: 'jp-medieval', region: 'japan', name: '日本：中世（琵琶法師・能・今様）', start: 1100, end: 1600, color: '#b91c1c',
+    id: 'jp-medieval', region: 'japan', name: '日本：中世（琵琶法師・能・今様）', start: 1100, end: 1600, color: '#7f2f3a',
     mainstream: '平曲（琵琶法師の語り）、能、今様、田楽',
     summary: '貴族の世から武家の世へ。琵琶法師が『平家物語』を語る平曲が広まり、猿楽・田楽から、観阿弥・世阿弥が「能」を大成した。庶民の歌「今様」や、田楽・猿楽の芸能も盛んになった。',
     terms: [
@@ -446,7 +446,7 @@ export const MUSIC_PERIODS: MusicPeriod[] = [
     composerIds: [], otherPeople: ['覚一検校', '観阿弥', '世阿弥']
   },
   {
-    id: 'jp-edo', region: 'japan', name: '日本：近世（箏曲・三味線音楽・歌舞伎）', start: 1600, end: 1868, color: '#dc2626',
+    id: 'jp-edo', region: 'japan', name: '日本：近世（箏曲・三味線音楽・歌舞伎）', start: 1600, end: 1868, color: '#983a47',
     mainstream: '箏曲、三味線音楽（長唄・義太夫・常磐津など）、尺八、歌舞伎・浄瑠璃',
     summary: '庶民（町人）の時代。三味線が広まり、歌舞伎や人形浄瑠璃とともに長唄・義太夫節・常磐津節などの三味線音楽が栄えた。八橋検校が近世箏曲を興し、山田検校が山田流を作った。',
     terms: [
@@ -473,7 +473,7 @@ export const MUSIC_PERIODS: MusicPeriod[] = [
     composerIds: ['yatsuhashi', 'yamada-kengyo'], otherPeople: ['竹本義太夫', '近松門左衛門']
   },
   {
-    id: 'jp-modern', region: 'japan', name: '日本：近代（洋楽の導入・新日本音楽）', start: 1868, end: 1945, color: '#dc2626',
+    id: 'jp-modern', region: 'japan', name: '日本：近代（洋楽の導入・新日本音楽）', start: 1868, end: 1945, color: '#983a47',
     mainstream: '唱歌、軍楽、西洋式の歌曲・管弦楽、新日本音楽、童謡・流行歌',
     summary: '明治時代に西洋音楽が学校教育（唱歌）と軍楽隊で取り入れられた。東京音楽学校ができ、滝廉太郎や山田耕筰らが日本語による歌曲や交響曲を書いた。邦楽の側では宮城道雄が新日本音楽を興した。',
     terms: [
@@ -500,7 +500,7 @@ export const MUSIC_PERIODS: MusicPeriod[] = [
     composerIds: ['taki-rentaro', 'yamada-kosaku', 'miyagi-michio'], otherPeople: ['伊沢修二', 'フェントン']
   },
   {
-    id: 'jp-contemporary', region: 'japan', name: '日本：現代（戦後〜）', start: 1945, end: 2030, color: '#ea580c',
+    id: 'jp-contemporary', region: 'japan', name: '日本：現代（戦後〜）', start: 1945, end: 2030, color: '#a8622f',
     mainstream: '現代音楽、映画・アニメ・ゲーム音楽、ポピュラー音楽',
     summary: '戦後、武満徹や湯浅譲二らが世界で活躍し、伊福部昭の映画音楽は国際的に知られた。日本の伝統楽器と西洋のオーケストラを融合する試みも進んだ。映画・アニメ・ゲーム音楽やポピュラー音楽が、世界に影響を与えるようになった。',
     terms: [
@@ -518,7 +518,7 @@ export const MUSIC_PERIODS: MusicPeriod[] = [
   },
   // ---- 世界の音楽（クラシック・日本以外） ----
   {
-    id: 'w-ancient', region: 'world', name: '世界：古代文明の音楽', start: -9000, end: 500, color: '#2563eb',
+    id: 'w-ancient', region: 'world', name: '世界：古代文明の音楽', start: -9000, end: 500, color: '#3c6491',
     mainstream: '王や神への儀式の歌、竪琴・笛・打楽器・弦楽器',
     summary: 'メソポタミア、エジプト、インド、中国など、世界各地の古代文明で、音楽は王の儀式や宗教に欠かせないものだった。最古の楽器は笛や打楽器で、約9000年前の中国の骨笛も見つかっている。楽譜や理論も、各地で別々に生まれた。',
     terms: [
@@ -539,7 +539,7 @@ export const MUSIC_PERIODS: MusicPeriod[] = [
     composerIds: [], otherPeople: []
   },
   {
-    id: 'w-classical', region: 'world', name: '世界：アジア・イスラーム・アフリカの古典音楽', start: 500, end: 1800, color: '#2563eb',
+    id: 'w-classical', region: 'world', name: '世界：アジア・イスラーム・アフリカの古典音楽', start: 500, end: 1800, color: '#3c6491',
     mainstream: 'ラーガ（インド）、マカーム（アラブ・ペルシア）、宮廷音楽（朝鮮・中国）、ガムラン、グリオの語り',
     summary: '西洋で教会音楽が育っていたころ、世界各地でも独自の古典音楽が発展した。インドではラーガとターラ、アラブ・ペルシアではマカーム、ジャワ・バリではガムラン、西アフリカではグリオの語り、朝鮮・中国では宮廷の雅楽…。多くは口承（口伝え）で、師匠から弟子へ受け継がれた。',
     terms: [
@@ -563,7 +563,7 @@ export const MUSIC_PERIODS: MusicPeriod[] = [
     composerIds: ['tansen', 'tyagaraja'], otherPeople: ['アル＝ファーラービー', 'アミール・フスロー']
   },
   {
-    id: 'w-modern', region: 'world', name: '世界：近代（移民・植民地・録音が生んだ新しい音楽）', start: 1800, end: 1945, color: '#2563eb',
+    id: 'w-modern', region: 'world', name: '世界：近代（移民・植民地・録音が生んだ新しい音楽）', start: 1800, end: 1945, color: '#3c6491',
     mainstream: 'ラグタイム、ブルース、ジャズ、タンゴ、ハワイアン、ブラジル音楽',
     summary: '移民や植民地、奴隷制度の歴史の中で、異なる文化の音楽が出会い、新しい音楽が生まれた。アメリカではアフリカ系の人びとの音楽から、スピリチュアル、ラグタイム、ブルース、ジャズが生まれた。南米ではタンゴやサンバ、ハワイではハワイアン音楽。レコードとラジオが、それらを世界に広めた。',
     terms: [
@@ -585,7 +585,7 @@ export const MUSIC_PERIODS: MusicPeriod[] = [
     composerIds: ['liliuokalani', 'scott-joplin', 'villa-lobos', 'louis-armstrong', 'abing', 'umm-kulthum'], otherPeople: ['ホアン・ジルベルト（のちの世代）']
   },
   {
-    id: 'w-global', region: 'world', name: '世界：現代（ポピュラー音楽とワールドミュージック）', start: 1945, end: 2030, color: '#2563eb',
+    id: 'w-global', region: 'world', name: '世界：現代（ポピュラー音楽とワールドミュージック）', start: 1945, end: 2030, color: '#3c6491',
     mainstream: 'ロックンロール、ボサノヴァ、レゲエ、アフロビート、ヒップホップ、ワールドミュージック',
     summary: 'ラジオ、レコード、テレビ、そしてインターネットを通じて、世界の音楽が一気に混ざり合った時代。ロックンロールやジャズが世界に広がる一方、ボサノヴァ、レゲエ、アフロビート、ヒップホップなど、各地のポップスが世界を席巻した。1980年代には、欧米以外の音楽を「ワールドミュージック」と呼んで紹介する動きが生まれた。',
     terms: [

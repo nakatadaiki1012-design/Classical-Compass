@@ -20,6 +20,7 @@ import { ERAS } from '../src/data/eras';
 import { RECORDINGS } from '../src/data/recordings';
 import { WORK_LEGACY } from '../src/data/workLegacy';
 import { WORK_STORIES, WORK_STORY_PARTS } from '../src/data/workStories';
+import { WORK_STORY_IDS } from '../src/data/workStoryIds';
 import { PLACES, PLACE_PARTS } from '../src/data/places';
 import { STORY_PARTS } from '../src/data/stories';
 import { STORY_ASIDES } from '../src/data/storiesAsides';
@@ -133,6 +134,15 @@ for (const key of Object.keys(STORY_ASIDES)) {
   if (!allStories[cid]?.some(c => c.title === title)) errors.push(`物語の囲み "${key}" に対応する章がない（題名を変えた？）`);
 }
 for (const c of COMPOSERS) if (!allStories[c.id]) warnings.push(`${c.name}（${c.id}）: 手で書いた人生の物語がない（記録から自動で組み立てる）`);
+
+// 物語がある曲の一覧（workStoryIds.ts）が、物語の本文と一致しているか
+{
+  const keys = Object.keys(WORK_STORIES);
+  const missing = keys.filter(k => !WORK_STORY_IDS.has(k));
+  const extra = [...WORK_STORY_IDS].filter(k => !WORK_STORIES[k]);
+  if (missing.length || extra.length)
+    errors.push(`物語がある曲の一覧（workStoryIds.ts）が古い。npm run gen を実行する（足りない: ${missing.join(', ') || 'なし'} / 余分: ${extra.join(', ') || 'なし'}）`);
+}
 
 // ---------- 物語の挿し絵（AI生成） ----------
 for (const name of STORY_ILLUSTRATIONS) {

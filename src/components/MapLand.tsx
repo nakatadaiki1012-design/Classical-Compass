@@ -1,7 +1,7 @@
 import React from 'react';
 import { EUROPE_COUNTRY_PATHS } from '../data/europePaths';
 import { COUNTRY_COLOR } from '../data/countryColors';
-import { COAST_GLOW_INNER, COAST_GLOW_OUTER } from '../data/coastGlow';
+import { COAST_GLOW_INNER, COAST_GLOW_OUTER, EXTRA_LAND } from '../data/coastGlow';
 import { SVG_H, SVG_W } from '../data/mapProjection';
 
 /**
@@ -68,6 +68,15 @@ const MapLandBase: React.FC<{ sc: number; idPrefix?: string; interactive?: boole
           >
             {interactive && <title>{c.name}</title>}
           </path>
+        ))}
+        {/* 国境データの外（東）の陸地。同じ国は同じ色で、境目の線を出さずにつなげる（横長の画面で陸地がまっすぐ切れて見えないように） */}
+        {EXTRA_LAND.map((c, i) => (
+          <path
+            key={`x${i}`}
+            d={c.d}
+            fill={c.name in COUNTRY_COLOR && !OUTSIDE.has(c.name) ? PALETTE[COUNTRY_COLOR[c.name]] : OUTSIDE_FILL}
+            className="pointer-events-none"
+          />
         ))}
       </g>
     </>

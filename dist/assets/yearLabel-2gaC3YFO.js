@@ -1,0 +1,1 @@
+var e=e=>e<0?`紀元前${-e}年`:`${e}年`,t=e=>e<0?`前${-e}`:`${e}`;export{t as n,e as t};

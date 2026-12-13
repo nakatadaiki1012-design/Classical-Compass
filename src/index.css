@@ -5,13 +5,15 @@
   --breakpoint-3xl: 112.5rem;
   /*
    * 書体
-   * 本文・ボタン …… 欧文 Inter ＋ 和文 Zen Kaku Gothic New（すっきりした現代的なゴシック）
+   * 本文・ボタン …… 欧文 Inter ＋ 和文は端末に入っているゴシック（iPhone/iPad/Mac はヒラギノ）
+   *   和文のWebフォントは、新しい漢字が出るたびに部品を取りに行き、そのたびに画面全体を並べ直すので重い。
+   *   本文は量が多く、年を動かすたびに文字が変わるので、端末の書体を使う。
    * 見出し・題名 …… 欧文 Cormorant Garamond ＋ 和文 Zen Old Mincho（クラシックらしい上品な明朝）
    * 年・数字 …… Inter の等幅数字（桁がそろう）
    */
-  --font-sans: "Inter", "Zen Kaku Gothic New", "Hiragino Sans", "Noto Sans JP", system-ui, sans-serif;
+  --font-sans: "Inter", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", system-ui, sans-serif;
   --font-serif: "Cormorant Garamond", "Zen Old Mincho", "Hiragino Mincho ProN", "Noto Serif JP", serif;
-  --font-mono: "Inter", "Zen Kaku Gothic New", "Hiragino Sans", system-ui, sans-serif;
+  --font-mono: "Inter", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", system-ui, sans-serif;
 }
 
 @layer base {

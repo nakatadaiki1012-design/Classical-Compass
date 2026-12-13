@@ -1,12 +1,13 @@
 import { YearSlider } from './YearSlider';
-import React, { useState, useRef, useEffect, useMemo, useCallback } from 'react';
+import { lazy as lazyComponent, Suspense as SuspenseBox } from 'react';
+const WorkModal = lazyComponent(() => import('./WorkModal').then(m => ({ default: m.WorkModal })));
+import React, { useState, useRef, useEffect, useMemo, useCallback, useDeferredValue } from 'react';
 import { yearText, yearTick } from '../utils/yearLabel';
 import { Composer, Composition, EraId } from '../types';
 import { getVisibleComposers } from '../data/composers';
 import { ERAS, getEraById } from '../data/eras';
 import { ComposerPortrait } from './ComposerPortrait';
 import { YearEventsOverlay } from './YearEventsOverlay';
-import { WorkModal } from './WorkModal';
 import { YearTopicsBar } from './YearTopicsBar';
 import { useAudio } from '../context/AudioContext';
 import { writeUrlState } from '../utils/urlState';
@@ -42,6 +43,123 @@ interface TimelineViewProps {
   initialYear?: number;
 }
 
+
+/** 年表の、作曲家1人ぶんの帯。年を動かしても、生きているかどうかが変わった人だけを描き直す */
+interface BarHandlers {
+  hoverShow: (id: string, x: number, y: number) => void;
+  hoverMove: (x: number, y: number) => void;
+  hoverHide: () => void;
+  selectComposer: (id: string) => void;
+  openWork: (w: Composition, c: Composer) => void;
+}
+const PanoBar = React.memo(function PanoBar({
+  composer,
+  birthX,
+  width,
+  top,
+  height,
+  isAlive,
+  compactRows,
+  colorBy,
+  zoomScale,
+  handlers
+}: {
+  composer: Composer;
+  birthX: number;
+  width: number;
+  top: number;
+  height: number;
+  isAlive: boolean;
+  compactRows: boolean;
+  colorBy: string;
+  zoomScale: number;
+  handlers: BarHandlers;
+}) {
+  const era = getEraById(composer.era);
+  return (
+      <div
+        key={composer.id}
+        className="absolute flex items-center group/pano"
+        onMouseEnter={e => handlers.hoverShow(composer.id, e.clientX, e.clientY)}
+        onMouseMove={e => handlers.hoverMove(e.clientX, e.clientY)}
+        onMouseLeave={handlers.hoverHide}
+        style={{
+          left: `${birthX}px`,
+          width: `${width}px`,
+          top: `${top}px`,
+          height: `${height}px`
+        }}
+      >
+        {/* Ribbon Bar */}
+        <div
+          onClick={e => {
+            e.stopPropagation();
+            handlers.selectComposer(composer.id);
+          }}
+          className={`absolute inset-0 rounded-md cursor-pointer flex items-center pl-1 pr-3 transition-[filter,box-shadow] hover:brightness-110 ${
+            isAlive ? 'ring-1 ring-inset ring-white/45 shadow-[0_2px_8px_rgba(0,0,0,0.35)]' : 'shadow-[0_1px_3px_rgba(0,0,0,0.25)]'
+          }`}
+          style={{
+            background:
+              colorBy === 'country'
+                ? `linear-gradient(90deg, ${countryColor(countryOf(composer))}, ${countryColor(countryOf(composer))}bb)`
+                : `linear-gradient(90deg, ${era.color}, ${era.accentColor})`,
+            opacity: isAlive ? 1 : 0.72
+          }}
+          title={`${composer.name} (${composer.birthYear}〜${composer.deathYear})`}
+        >
+          {!compactRows && <ComposerPortrait composer={composer} size="xs" className="shrink-0 mr-2" />}
+          <span className={`${compactRows ? 'text-[10px] leading-none pl-1' : 'text-[12px]'} font-semibold tracking-wide text-white drop-shadow-[0_1px_1px_rgba(0,0,0,0.45)] truncate`}>
+            {width >= 560 ? composer.name : composer.shortName}
+          </span>
+          {width >= 290 && (
+            <span className="text-[11px] font-mono text-white/80 pl-2 shrink-0 font-medium">
+              {yearText(composer.birthYear)}〜
+            </span>
+          )}
+          {width >= 290 && (
+            <span className="text-[11px] font-mono text-white/80 ml-auto pl-3 shrink-0 font-medium">
+              〜{yearText(composer.deathYear)}
+            </span>
+          )}
+        </div>
+
+        {/* 短命の人など、帯が短くて年が入りきらないときは、帯の右側に生没年を出す */}
+        {width < 290 && (
+          <span className="absolute left-full top-1/2 -translate-y-1/2 ml-2 whitespace-nowrap text-[11px] font-mono font-semibold text-[#e8dec8] drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)] pointer-events-none">
+            {yearText(composer.birthYear)}〜{yearText(composer.deathYear)}
+          </span>
+        )}
+
+        {/* Composition Dots on the bar's lower edge (kept clear of the name) */}
+        {composer.works.map(w => {
+          const workOffsetX = (w.year - composer.birthYear) * zoomScale;
+          const listenable = hasAudio(w); // 録音があって聴ける曲は、金色の♪にする
+          return (
+            <div
+              key={w.id}
+              onClick={e => {
+                e.stopPropagation();
+                handlers.openWork(w, composer);
+              }}
+              className={`absolute ${compactRows ? '-bottom-1' : '-bottom-2'} -translate-x-1/2 cursor-pointer z-20 group/panodot`}
+              style={{ left: `${workOffsetX}px` }}
+              title={`${w.year}年: ${w.title}（タップで解説${listenable ? '・録音を聴けます' : ''}）`}
+            >
+              <div
+                className={`${compactRows ? 'w-2 h-2' : 'w-3.5 h-3.5 text-[8px]'} rounded-full border font-bold flex items-center justify-center hover:scale-150 transition-transform shadow-sm ${
+                  listenable ? 'bg-[#e6b95c] border-[#fff3d0] text-[#120e0b]' : 'bg-[#120e0b] border-[#f0d48d] text-[#f0d48d]'
+                }`}
+              >
+                {!compactRows && '♪'}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+  );
+});
+
 export const TimelineView: React.FC<TimelineViewProps> = ({ onSelectComposer: onSelectComposerWithYear, initialYear }) => {
   const { playTrack, currentTrack, isPlaying, togglePlay } = useAudio();
 
@@ -74,6 +192,8 @@ export const TimelineView: React.FC<TimelineViewProps> = ({ onSelectComposer: on
     const t = window.setTimeout(() => writeUrlState({ year: focalYear }), 300);
     return () => window.clearTimeout(t);
   }, [focalYear]);
+  // 年を動かしている間、下の「できごと」欄は少し遅れて更新してよい（年表本体の動きを優先する）
+  const slowYear = useDeferredValue(focalYear);
   const focalYearRef = useRef<number>(START_YEAR);
   focalYearRef.current = focalYear;
 
@@ -312,6 +432,19 @@ export const TimelineView: React.FC<TimelineViewProps> = ({ onSelectComposer: on
   const worldMode = useWorldMode();
   const [openPeriod, setOpenPeriod] = useState<MusicPeriod | null>(null);
   const hoverCardRef = useRef<HoverCardHandle>(null);
+  // 帯に渡す操作（年が変わっても同じものを渡し、帯を描き直させない。年は focalYearRef から読む）
+  const selectRef = useRef(onSelectComposerWithYear);
+  selectRef.current = onSelectComposerWithYear;
+  const barHandlers = useMemo<BarHandlers>(
+    () => ({
+      hoverShow: (id, x, y) => hoverCardRef.current?.show(id, focalYearRef.current, x, y),
+      hoverMove: (x, y) => hoverCardRef.current?.move(x, y),
+      hoverHide: () => hoverCardRef.current?.hide(),
+      selectComposer: id => selectRef.current(id, focalYearRef.current),
+      openWork: (work, composer) => setFocusedEpisodeWork({ work, composer })
+    }),
+    []
+  );
   const { colorBy } = useSettings();
   // 国ごとの色分けのときの凡例（いま表示している人の国だけ）
   const countryLegend = useMemo(() => {
@@ -647,7 +780,7 @@ export const TimelineView: React.FC<TimelineViewProps> = ({ onSelectComposer: on
       {/* その年の重要なできごとを短く（くわしくは下の欄） */}
       <div className="shrink-0 bg-[#100d0a] border-b border-[#261e14] px-4 md:px-6">
         <YearTopicsBar
-          year={focalYear}
+          year={slowYear}
           visibleComposerIds={visibleComposerIds}
           onJumpToYear={animateToYear}
           onOpenComposer={onSelectComposerWithYear}
@@ -714,9 +847,10 @@ export const TimelineView: React.FC<TimelineViewProps> = ({ onSelectComposer: on
         >
           {/* Center Golden Focal Needle */}
           <div
-            className="absolute top-0 bottom-0 pointer-events-none z-30 flex flex-col items-center"
+            className="absolute top-0 bottom-0 left-0 pointer-events-none z-30 flex flex-col items-center will-change-transform"
             style={{
-              left: `${(focalYear - MIN_YEAR) * zoomScale + horizontalPadding}px`
+              // left を変えると年表全体を並べ直すことになるので、位置は transform で動かす（軽い）
+              transform: `translateX(calc(${(focalYear - MIN_YEAR) * zoomScale + horizontalPadding}px - 50%))`
             }}
           >
             <div className="sticky top-0 bg-gradient-to-b from-[#e6b95c] to-[#c99738] text-black font-mono text-[11px] font-extrabold px-2.5 py-0.5 rounded-b shadow-xl flex items-center gap-1 border-x border-b border-[#f0d48d]">
@@ -857,7 +991,7 @@ export const TimelineView: React.FC<TimelineViewProps> = ({ onSelectComposer: on
           </div>
 
           {/* Vertical Fine Grid Lines across canvas */}
-          <div className="absolute bottom-0 inset-x-0 pointer-events-none" style={{ top: 36 + BAND_H }}>
+          <div className="absolute bottom-0 inset-x-0 pointer-events-none" style={{ top: 36 + BAND_H, contain: 'strict' }}>
             {yearTicks
               .filter(t => t.type === 'major-50' || t.type === 'decade-10')
               .map(t => (
@@ -874,95 +1008,24 @@ export const TimelineView: React.FC<TimelineViewProps> = ({ onSelectComposer: on
           {/* ========================================================
               MODE 2: PANORAMA DETAIL TIMELINE (パノラマ詳細年表)
              ======================================================== */}
+          {/* 作曲家の帯をまとめて囲い、ほかの場所が変わっても並べ直さないようにする（年を動かすときに軽い） */}
           {(
-            <div className="absolute inset-x-0 top-0">
-              {panoramaBars.map(({ composer, birthX, width, row }) => {
-                const era = getEraById(composer.era);
-                const isAlive = composer.birthYear <= focalYear && focalYear <= composer.deathYear;
-
-                return (
-                  <div
-                    key={composer.id}
-                    className="absolute flex items-center group/pano"
-                    onMouseEnter={e => hoverCardRef.current?.show(composer.id, focalYear, e.clientX, e.clientY)}
-                    onMouseMove={e => hoverCardRef.current?.move(e.clientX, e.clientY)}
-                    onMouseLeave={() => hoverCardRef.current?.hide()}
-                    style={{
-                      left: `${birthX}px`,
-                      width: `${width}px`,
-                      top: `${PANO_TOP + row * PANO_ROW_HEIGHT}px`,
-                      height: `${PANO_ROW_HEIGHT - 6}px`
-                    }}
-                  >
-                    {/* Ribbon Bar */}
-                    <div
-                      onClick={e => {
-                        e.stopPropagation();
-                        onSelectComposer(composer.id);
-                      }}
-                      className={`absolute inset-0 rounded-lg cursor-pointer flex items-center pl-1 pr-3 border transition-all hover:brightness-125 shadow-md ${
-                        isAlive ? 'border-white/60' : 'border-white/15'
-                      }`}
-                      style={{
-                        background:
-                          colorBy === 'country'
-                            ? `linear-gradient(90deg, ${countryColor(countryOf(composer))}, ${countryColor(countryOf(composer))}bb)`
-                            : `linear-gradient(90deg, ${era.color}, ${era.accentColor})`,
-                        opacity: isAlive ? 1 : 0.8
-                      }}
-                      title={`${composer.name} (${composer.birthYear}〜${composer.deathYear})`}
-                    >
-                      {!compactRows && <ComposerPortrait composer={composer} size="xs" className="shrink-0 mr-2" />}
-                      <span className={`${compactRows ? 'text-[10px] leading-none pl-1' : 'text-[12px]'} font-bold text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)] truncate`}>
-                        {width >= 560 ? composer.name : composer.shortName}
-                      </span>
-                      {width >= 290 && (
-                        <span className="text-xs font-mono text-white/85 pl-2 shrink-0 font-semibold drop-shadow">
-                          {yearText(composer.birthYear)}〜
-                        </span>
-                      )}
-                      {width >= 290 && (
-                        <span className="text-xs font-mono text-white/85 ml-auto pl-3 shrink-0 font-semibold drop-shadow">
-                          〜{yearText(composer.deathYear)}
-                        </span>
-                      )}
-                    </div>
-
-                    {/* 短命の人など、帯が短くて年が入りきらないときは、帯の右側に生没年を出す */}
-                    {width < 290 && (
-                      <span className="absolute left-full top-1/2 -translate-y-1/2 ml-2 whitespace-nowrap text-[11px] font-mono font-semibold text-[#e8dec8] drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)] pointer-events-none">
-                        {yearText(composer.birthYear)}〜{yearText(composer.deathYear)}
-                      </span>
-                    )}
-
-                    {/* Composition Dots on the bar's lower edge (kept clear of the name) */}
-                    {composer.works.map(w => {
-                      const workOffsetX = (w.year - composer.birthYear) * zoomScale;
-                      const listenable = hasAudio(w); // 録音があって聴ける曲は、金色の♪にする
-                      return (
-                        <div
-                          key={w.id}
-                          onClick={e => {
-                            e.stopPropagation();
-                            setFocusedEpisodeWork({ work: w, composer });
-                          }}
-                          className={`absolute ${compactRows ? '-bottom-1' : '-bottom-2'} -translate-x-1/2 cursor-pointer z-20 group/panodot`}
-                          style={{ left: `${workOffsetX}px` }}
-                          title={`${w.year}年: ${w.title}（タップで解説${listenable ? '・録音を聴けます' : ''}）`}
-                        >
-                          <div
-                            className={`${compactRows ? 'w-2 h-2' : 'w-4 h-4 text-[9px]'} rounded-full border font-bold flex items-center justify-center hover:scale-150 transition-transform shadow-md ${
-                              listenable ? 'bg-[#e6b95c] border-[#fff3d0] text-[#120e0b]' : 'bg-[#120e0b] border-[#f0d48d] text-[#f0d48d]'
-                            }`}
-                          >
-                            {!compactRows && '♪'}
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                );
-              })}
+            <div className="absolute inset-0" style={{ contain: 'layout style' }}>
+              {panoramaBars.map(({ composer, birthX, width, row }) => (
+                <PanoBar
+                  key={composer.id}
+                  composer={composer}
+                  birthX={birthX}
+                  width={width}
+                  top={PANO_TOP + row * PANO_ROW_HEIGHT}
+                  height={PANO_ROW_HEIGHT - 6}
+                  isAlive={composer.birthYear <= focalYear && focalYear <= composer.deathYear}
+                  compactRows={compactRows}
+                  colorBy={colorBy}
+                  zoomScale={zoomScale}
+                  handlers={barHandlers}
+                />
+              ))}
             </div>
           )}
         </div>
@@ -970,7 +1033,7 @@ export const TimelineView: React.FC<TimelineViewProps> = ({ onSelectComposer: on
 
         {/* その年のできごと（音楽＋世界）。小さく半透明で、年表の下に重ねる */}
         <YearEventsOverlay
-          year={focalYear}
+          year={slowYear}
           visibleComposerIds={visibleComposerIds}
           onSelectComposer={onSelectComposerWithYear}
           onOpenWork={(work, composer) => setFocusedEpisodeWork({ work, composer })}
@@ -990,12 +1053,14 @@ export const TimelineView: React.FC<TimelineViewProps> = ({ onSelectComposer: on
 
       {/* 曲の解説ポップアップ */}
       {focusedEpisodeWork && (
-        <WorkModal
-          work={focusedEpisodeWork.work}
-          composer={focusedEpisodeWork.composer}
-          onClose={() => setFocusedEpisodeWork(null)}
-          onOpenComposer={id => onSelectComposer(id)}
-        />
+        <SuspenseBox fallback={null}>
+          <WorkModal
+            work={focusedEpisodeWork.work}
+            composer={focusedEpisodeWork.composer}
+            onClose={() => setFocusedEpisodeWork(null)}
+            onOpenComposer={id => onSelectComposer(id)}
+          />
+        </SuspenseBox>
       )}
     </div>
   );

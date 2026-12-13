@@ -59,7 +59,7 @@ export const PeriodDetail: React.FC<PeriodDetailProps> = ({ period, filter = '',
         <span className="text-[11px] font-bold text-[#e6b95c] mr-2">主流の音楽</span>
         <span className="font-bold text-[#f5ebd9]"><LinkedText text={period.mainstream} exclude={[`period:${period.id}`]} /></span>
       </div>
-      <p className="text-sm leading-relaxed text-[#d6cdbd]"><LinkedText text={period.summary} exclude={[`period:${period.id}`]} /></p>
+      <p className="font-reading text-[15px] !leading-[1.95] text-[#ddd4c6]"><LinkedText text={period.summary} exclude={[`period:${period.id}`]} /></p>
 
       <section>
         <h4 className="text-xs font-bold text-[#e6b95c] mb-1.5">覚えておきたい用語（{terms.length}）</h4>

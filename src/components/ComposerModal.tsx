@@ -237,7 +237,7 @@ export const ComposerModal: React.FC<ComposerModalProps> = ({
                         {hasWorkStory(work.id) && (
                           <span className="ml-1.5 text-[10px] px-1.5 py-0.5 rounded bg-[#c99738] text-[#161412] font-bold">📖 物語あり</span>
                         )}
-                        <h4 className="text-sm font-bold text-[#f5ebd9] mt-1.5 leading-snug">
+                        <h4 className="text-[15px] font-classical-display font-bold text-[#f5ebd9] mt-1.5 leading-snug">
                           {work.title}
                         </h4>
                         <p className="text-[11px] font-serif italic text-[#a3978a] truncate">
@@ -356,7 +356,7 @@ export const ComposerModal: React.FC<ComposerModalProps> = ({
               <BookOpen className="w-4 h-4 text-[#c99738]" />
               <span>生涯と経歴</span>
             </h3>
-            <p className="text-sm text-[#d4cbbe] leading-relaxed whitespace-pre-line p-4 rounded-lg bg-[#191612] border border-[#2b241c]">
+            <p className="font-reading text-[15px] text-[#ddd4c6] whitespace-pre-line p-4 md:p-5 rounded-lg bg-[#191612] border border-[#2b241c]">
               <LinkedText text={composer.biography} exclude={[`composer:${composer.id}`]} />
             </p>
           </div>

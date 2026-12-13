@@ -122,7 +122,7 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
           )}
 
           {body ? (
-            <p className="text-sm text-[#d6cdbd] leading-relaxed whitespace-pre-line"><LinkedText text={body} exclude={composer ? [`composer:${composer.id}`] : undefined} /></p>
+            <p className="font-reading text-[15px] !leading-[1.95] text-[#ddd4c6] whitespace-pre-line"><LinkedText text={body} exclude={composer ? [`composer:${composer.id}`] : undefined} /></p>
           ) : (
             <p className="text-sm text-[#a3978a]">この見出しの、くわしい記事はまだありません。</p>
           )}

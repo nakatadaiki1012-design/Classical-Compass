@@ -82,7 +82,7 @@ export const WorkModal: React.FC<WorkModalProps> = ({ work, composer, onClose, o
             <ComposerPortrait composer={composer} size="sm" />
             <div className="min-w-0">
               <div className="text-[11px] font-bold text-[#c99738]">{composer.name}</div>
-              <h3 className="text-base font-bold leading-snug">{work.title}</h3>
+              <h3 className="text-[17px] font-classical-display font-bold leading-snug">{work.title}</h3>
               <p className="text-xs text-[#b5aa9b] font-serif italic">{work.originalTitle}</p>
             </div>
           </div>
@@ -148,7 +148,7 @@ export const WorkModal: React.FC<WorkModalProps> = ({ work, composer, onClose, o
               <Sparkles className="w-3.5 h-3.5" />
               どんな曲？
             </h4>
-            <p className="text-[13px] text-[#d1c6b6] leading-relaxed bg-[#110f0d] p-3 rounded-lg border border-[#241e17]"><LinkedText text={work.description} exclude={ex} /></p>
+            <p className="font-reading text-[14.5px] !leading-[1.9] text-[#ddd3c3] bg-[#110f0d] p-3.5 rounded-lg border border-[#241e17]"><LinkedText text={work.description} exclude={ex} /></p>
           </section>
 
           {legacy && (
@@ -158,13 +158,13 @@ export const WorkModal: React.FC<WorkModalProps> = ({ work, composer, onClose, o
                 音楽史の中での役割
               </h4>
               <div className="bg-[#1d1812] rounded-lg border border-[#c99738]/35 divide-y divide-[#2e251a]">
-                <p className="p-3 text-[13px] text-[#d9cfbd] leading-relaxed">
+                <p className="p-3.5 font-reading text-[14px] !leading-[1.9] text-[#ddd3c1]">
                   <span className="inline-block mr-1.5 mb-0.5 px-1.5 py-px rounded text-[10px] font-bold bg-[#c99738]/20 text-[#e6b95c] align-middle">
                     当時
                   </span>
                   <LinkedText text={legacy.then} exclude={ex} />
                 </p>
-                <p className="p-3 text-[13px] text-[#d9cfbd] leading-relaxed">
+                <p className="p-3.5 font-reading text-[14px] !leading-[1.9] text-[#ddd3c1]">
                   <span className="inline-block mr-1.5 mb-0.5 px-1.5 py-px rounded text-[10px] font-bold bg-[#c99738]/20 text-[#e6b95c] align-middle">
                     その後
                   </span>
@@ -180,12 +180,12 @@ export const WorkModal: React.FC<WorkModalProps> = ({ work, composer, onClose, o
                 <Headphones className="w-3.5 h-3.5" />
                 {guide.specific ? '聴きどころ' : '聴き方のヒント'}
               </h4>
-              <p className="text-[13px] text-[#d9cfbd] leading-relaxed bg-[#1d1812] p-3 rounded-lg border border-[#2e251a]"><LinkedText text={guide.text} exclude={ex} /></p>
+              <p className="font-reading text-[14px] !leading-[1.9] text-[#ddd3c1] bg-[#1d1812] p-3.5 rounded-lg border border-[#2e251a]"><LinkedText text={guide.text} exclude={ex} /></p>
             </section>
           )}
 
           {trivia && (
-            <p className="text-[13px] text-[#d9cfbd] leading-relaxed bg-[#241e17] p-3 rounded-lg border border-[#3a2f20]">
+            <p className="font-reading text-[14px] !leading-[1.9] text-[#ddd3c1] bg-[#241e17] p-3.5 rounded-lg border border-[#3a2f20]">
               <span className="font-bold text-[#e6b95c] mr-1">蘊蓄</span>
               <LinkedText text={trivia} exclude={ex} />
             </p>

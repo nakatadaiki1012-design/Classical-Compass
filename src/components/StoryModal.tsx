@@ -504,7 +504,7 @@ export const StoryModal: React.FC<{ composer: Composer; onClose: () => void; /**
               <ChapterImage imageKey={cur.image} caption={cur.caption} />
             )}
 
-            <p className="text-[15px] leading-[1.9] text-[#e3d9c6]">
+            <p className="font-reading text-[16px] text-[#ebe2d1]">
               {splitSentences(cur.text).map((t, i) => (
                 <span
                   key={i}
@@ -525,7 +525,7 @@ export const StoryModal: React.FC<{ composer: Composer; onClose: () => void; /**
                   <Lightbulb className="w-3.5 h-3.5" />
                   {cur.aside.label}
                 </div>
-                <p className="text-[14px] leading-[1.85] text-[#d9cfbd]">
+                <p className="font-reading text-[14.5px] !leading-[1.9] text-[#ddd3c1]">
                   <LinkedText text={cur.aside.text} exclude={ex} />
                 </p>
               </aside>

@@ -75,7 +75,7 @@ const TermPage: React.FC<{ id: string }> = ({ id }) => {
             </p>
           )}
           {term.detail && (
-            <p className="text-sm leading-relaxed text-[#e1d8c7]">
+            <p className="font-reading text-[15px] !leading-[1.95] text-[#e6ddcc]">
               <LinkedText text={term.detail} exclude={[self]} />
             </p>
           )}
@@ -172,7 +172,7 @@ const ComposerPage: React.FC<{ id: string }> = ({ id }) => {
           </div>
         </div>
       </div>
-      <p className="text-sm leading-relaxed text-[#e1d8c7]">
+      <p className="font-reading text-[15px] !leading-[1.95] text-[#e6ddcc]">
         <LinkedText text={c.biography} exclude={[self]} />
       </p>
       <Section title="作風">
@@ -272,7 +272,7 @@ const PeriodPage: React.FC<{ id: string }> = ({ id }) => {
           <LinkedText text={p.mainstream} exclude={[self]} />
         </span>
       </div>
-      <p className="text-sm leading-relaxed text-[#e1d8c7]">
+      <p className="font-reading text-[15px] !leading-[1.95] text-[#e6ddcc]">
         <LinkedText text={p.summary} exclude={[self]} />
       </p>
       <Section title={`用語（${p.terms.length}）`}>
@@ -337,7 +337,7 @@ const HomePage: React.FC = () => {
   const others = MUSIC_PERIODS.filter(p => p.region !== 'west').sort((a, b) => a.start - b.start);
   return (
     <div className="space-y-4">
-      <p className="text-sm leading-relaxed text-[#d6cdbd]">
+      <p className="font-reading text-[15px] !leading-[1.95] text-[#ddd4c6]">
         音楽の用語・作曲家・時代を、リンクをたどって調べられます。上の検索欄に言葉を入れるか、下から選んでください。上の「←」「→」で、見たページに戻れます。
       </p>
       <Section title="時代から探す（西洋）">

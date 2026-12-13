@@ -8,20 +8,27 @@
    * 本文・ボタン …… 欧文 Inter ＋ 和文は端末に入っているゴシック（iPhone/iPad/Mac はヒラギノ）
    *   和文のWebフォントは、新しい漢字が出るたびに部品を取りに行き、そのたびに画面全体を並べ直すので重い。
    *   本文は量が多く、年を動かすたびに文字が変わるので、端末の書体を使う。
-   * 見出し・題名 …… 欧文 Cormorant Garamond ＋ 和文 Zen Old Mincho（クラシックらしい上品な明朝）
+   * 見出し・題名 …… 欧文 Cormorant Garamond ＋ 和文の明朝（クラシックらしい格調）
+   * 物語・解説などの長い文章 …… 明朝で、行間と字間をゆったり（.font-reading）
+   *   和文の明朝は、端末に入っているもの（ヒラギノ明朝・游明朝）を先に使い、
+   *   入っていない端末（Android など）だけ Web フォント（Zen Old Mincho）を取り寄せる。
    * 年・数字 …… Inter の等幅数字（桁がそろう）
    */
   --font-sans: "Inter", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", system-ui, sans-serif;
-  --font-serif: "Cormorant Garamond", "Zen Old Mincho", "Hiragino Mincho ProN", "Noto Serif JP", serif;
+  --font-serif: "Cormorant Garamond", "Hiragino Mincho ProN", "Yu Mincho", "YuMincho", "Zen Old Mincho", "Noto Serif JP", serif;
+  /* 長い文章用：欧文も和文に合わせた明朝系（数字は年号が読みやすいようにそろえる） */
+  --font-reading: "Hiragino Mincho ProN", "Yu Mincho", "YuMincho", "Zen Old Mincho", "Noto Serif JP", serif;
   --font-mono: "Inter", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", system-ui, sans-serif;
 }
 
 @layer base {
   :root {
-    --font-display: "Cormorant Garamond", "Zen Old Mincho", "Hiragino Mincho ProN", "Noto Serif JP", serif;
+    --font-display: "Cormorant Garamond", "Hiragino Mincho ProN", "Yu Mincho", "YuMincho", "Zen Old Mincho", "Noto Serif JP", serif;
   }
   body {
     font-family: var(--font-sans);
+    /* 和文は字間をほんの少し空けると、品よく読みやすい */
+    letter-spacing: 0.02em;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
@@ -47,6 +54,26 @@
 
 .font-classical-serif {
   font-family: var(--font-serif);
+}
+
+/* 物語・解説などの長い文章：明朝で、行間と字間をゆったり。行末をそろえ、句読点は行末にぶら下げる */
+.font-reading {
+  font-family: var(--font-reading);
+  font-weight: 400;
+  letter-spacing: 0.03em;
+  line-height: 1.95;
+  text-align: justify;
+  text-justify: inter-character;
+  hanging-punctuation: allow-end;
+  font-feature-settings: "pkna" 0;
+  font-variant-numeric: lining-nums proportional-nums;
+  word-break: normal;
+  line-break: strict;
+}
+/* 明朝は細いので、暗い背景では少し明るく */
+.font-reading strong,
+.font-reading b {
+  font-weight: 600;
 }
 
 .font-classical-sans {

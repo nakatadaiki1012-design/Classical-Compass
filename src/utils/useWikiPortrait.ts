@@ -10,18 +10,22 @@ const CACHE_KEY = 'cc-wiki-portraits-v2';
 const memory = new Map<string, string>(); // 値が '' なら「画像なし」
 const pending = new Map<string, Promise<string>>();
 
+// 端末に覚えた結果は、最初に一度だけ読んで手元に置く（写真ごとに毎回読み直すと重い）
+let storeCache: Record<string, string> | null = null;
 const loadStore = (): Record<string, string> => {
+  if (storeCache) return storeCache;
   try {
-    return JSON.parse(localStorage.getItem(CACHE_KEY) || '{}');
+    storeCache = JSON.parse(localStorage.getItem(CACHE_KEY) || '{}');
   } catch {
-    return {};
+    storeCache = {};
   }
+  return storeCache!;
 };
 
 const saveStore = (key: string, url: string) => {
+  const store = loadStore();
+  store[key] = url;
   try {
-    const store = loadStore();
-    store[key] = url;
     localStorage.setItem(CACHE_KEY, JSON.stringify(store));
   } catch {
     /* 保存できなくても表示には影響しない */

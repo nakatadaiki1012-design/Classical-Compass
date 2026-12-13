@@ -1,8 +1,15 @@
 import React, { Suspense, lazy, useEffect, useState } from 'react';
-import { hasWorkStory } from '../data/workStories';
+import { hasWorkStory } from '../data/workStoryIds';
 
 // 名曲の物語（地図の国境データが大きいので、開いたときに読み込む）
-const StoryModal = lazy(() => import('./StoryModal').then(m => ({ default: m.StoryModal })));
+const loadStoryModal = () => import('./StoryModal');
+const StoryModal = lazy(() => loadStoryModal().then(m => ({ default: m.StoryModal })));
+/** 詳細を開いたら、物語の画面を先に読み込んでおく（「物語を読む」を押したときにすぐ開くように） */
+const usePrefetchStory = () =>
+  React.useEffect(() => {
+    const t = window.setTimeout(loadStoryModal, 600);
+    return () => window.clearTimeout(t);
+  }, []);
 import { createPortal } from 'react-dom';
 import { BookOpen, ChevronRight, ExternalLink, Film, Headphones, Landmark, Loader2, MapPin, Pause, Play, Sparkles, X } from 'lucide-react';
 import { useAudio } from '../context/AudioContext';
@@ -29,6 +36,7 @@ interface WorkModalProps {
 /** 曲の解説ポップアップ：曲の話・聴きどころ・蘊蓄・音源を探すリンク */
 export const WorkModal: React.FC<WorkModalProps> = ({ work, composer, onClose, onOpenComposer }) => {
   useBackClose(true, onClose);
+  usePrefetchStory();
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
     window.addEventListener('keydown', onKey);

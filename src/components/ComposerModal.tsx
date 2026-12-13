@@ -1,5 +1,5 @@
 import React, { Suspense, lazy } from 'react';
-import { hasWorkStory } from '../data/workStories';
+import { hasWorkStory } from '../data/workStoryIds';
 import { Composer } from '../types';
 import { getEraById } from '../data/eras';
 import { ComposerPortrait } from './ComposerPortrait';
@@ -17,7 +17,14 @@ import { LinkedText } from './LinkedText';
 import { Composition } from '../types';
 
 // 人生の物語（地図の国境データが大きいので、開いたときに読み込む）
-const StoryModal = lazy(() => import('./StoryModal').then(m => ({ default: m.StoryModal })));
+const loadStoryModal = () => import('./StoryModal');
+const StoryModal = lazy(() => loadStoryModal().then(m => ({ default: m.StoryModal })));
+/** 詳細を開いたら、物語の画面を先に読み込んでおく（「物語を読む」を押したときにすぐ開くように） */
+const usePrefetchStory = () =>
+  React.useEffect(() => {
+    const t = window.setTimeout(loadStoryModal, 600);
+    return () => window.clearTimeout(t);
+  }, []);
 import {
   X,
   Play,
@@ -50,6 +57,7 @@ export const ComposerModal: React.FC<ComposerModalProps> = ({
   const [openWork, setOpenWork] = React.useState<Composition | null>(null);
   const [storyOpen, setStoryOpen] = React.useState(false);
   useBackClose(!!composer, onClose);
+  usePrefetchStory();
 
   if (!composer) return null;
 

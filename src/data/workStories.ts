@@ -15,6 +15,9 @@ import { WORK_STORIES_9 } from './workStories9';
 import { WORK_STORIES_10 } from './workStories10';
 import { WORK_STORIES_11 } from './workStories11';
 import { WORK_STORIES_12 } from './workStories12';
+import { WORK_STORIES_13 } from './workStories13';
+import { WORK_STORIES_14 } from './workStories14';
+import { WORK_STORIES_15 } from './workStories15';
 
 /**
  * 「名曲の物語」：曲が生まれ、広まり、今に伝わるまでの物語。
@@ -514,7 +517,10 @@ export const WORK_STORY_PARTS: Parts<WrittenChapter[]> = {
   'workStories9.ts': WORK_STORIES_9,
   'workStories10.ts': WORK_STORIES_10,
   'workStories11.ts': WORK_STORIES_11,
-  'workStories12.ts': WORK_STORIES_12
+  'workStories12.ts': WORK_STORIES_12,
+  'workStories13.ts': WORK_STORIES_13,
+  'workStories14.ts': WORK_STORIES_14,
+  'workStories15.ts': WORK_STORIES_15
 };
 
 /** すべての名曲の物語 */
@@ -546,4 +552,4 @@ export function getWorkStory(work: Composition, composer: Composer): Story | nul
   return { chapters, written: true };
 }
 
-export const hasWorkStory = (workId: string) => !!WORK_STORIES[workId];
+export { hasWorkStory } from './workStoryIds';

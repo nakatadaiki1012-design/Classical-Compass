@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect, useLayoutEffect, useRef, useCallback } from 'react';
+import React, { useState, useMemo, useEffect, useLayoutEffect, useRef, useCallback, useDeferredValue } from 'react';
 import { yearText, yearTick } from '../utils/yearLabel';
 import { COMPOSERS, getVisibleComposers } from '../data/composers';
 import { EUROPEAN_CITIES } from '../data/cities';
@@ -57,6 +57,8 @@ export const EuropeMapView: React.FC<EuropeMapViewProps> = ({ onSelectComposer, 
   const { playTrack, currentTrack, isPlaying } = useAudio();
 
   const [currentYear, setCurrentYear] = useState<number>(initialYear ?? (isJapanOnly() ? 1620 : 1787)); // 最初はモーツァルトの頃（日本音楽史のみなら江戸初め）
+  // 年を動かしている間、下の「できごと」欄は少し遅れて更新してよい（地図の動きを優先する）
+  const slowYear = useDeferredValue(currentYear);
 
   // いま見ている年をアドレスに書いておく（自動再生中は書きすぎないよう、少し待ってから）
   useEffect(() => {
@@ -1093,7 +1095,7 @@ export const EuropeMapView: React.FC<EuropeMapViewProps> = ({ onSelectComposer, 
 
         {/* その年の重要なできごとを短く（くわしくは下の欄） */}
         <YearTopicsBar
-          year={currentYear}
+          year={slowYear}
           visibleComposerIds={null}
           onJumpToYear={year => {
             setCurrentYear(year);
@@ -1591,7 +1593,7 @@ export const EuropeMapView: React.FC<EuropeMapViewProps> = ({ onSelectComposer, 
       <div className="max-w-6xl mx-auto w-full px-4 md:px-8 pt-6">
         <YearEventsOverlay
           inline
-          year={currentYear}
+          year={slowYear}
           visibleComposerIds={null}
           onSelectComposer={onSelectComposer}
           onOpenWork={(_work, composer) => onSelectComposer(composer.id, currentYear)}

@@ -24,9 +24,33 @@ const ViewLoading = () => (
 
 // 開いたときのアドレス（#view=map&year=1787&composer=mozart など）から、最初の場面を決める
 const initialUrl = readUrlState();
-import { ComposerModal } from './components/ComposerModal';
-import { WikiPanel } from './components/WikiPanel';
-import { setComposerOpener } from './utils/wikiStore';
+import { setComposerOpener, useWikiState } from './utils/wikiStore';
+
+// 人物の詳細と用語集は、開いたときに読み込む（最初の表示を軽くする）。
+// 画面が落ち着いたら先に読み込んでおくので、タップしたときはすぐ開く。
+const loadComposerModal = () => import('./components/ComposerModal');
+const loadWikiPanel = () => import('./components/WikiPanel');
+const ComposerModal = lazy(() => loadComposerModal().then(m => ({ default: m.ComposerModal })));
+const WikiPanel = lazy(() => loadWikiPanel().then(m => ({ default: m.WikiPanel })));
+const prefetchLater = () => {
+  const idle = (cb: () => void) =>
+    'requestIdleCallback' in window ? (window as unknown as { requestIdleCallback: (f: () => void, o?: object) => void }).requestIdleCallback(cb, { timeout: 8000 }) : setTimeout(cb, 4000);
+  // 物語の画面（大きい）はここでは読まない。読むと少しの間スマホが重くなるので、人物の詳細を開いたときに先読みする
+  idle(() => {
+    loadComposerModal();
+    loadWikiPanel();
+  });
+};
+/** 用語集は開いているときだけ置く */
+const WikiGate: React.FC = () => {
+  const { open } = useWikiState();
+  if (!open) return null;
+  return (
+    <Suspense fallback={null}>
+      <WikiPanel />
+    </Suspense>
+  );
+};
 import { pushBack, useBackClose } from './utils/backStack';
 import { AudioPlayerBar } from './components/AudioPlayerBar';
 import { hasAudio } from './utils/hasAudio';
@@ -34,6 +58,7 @@ import { useJapanLevel } from './utils/japanMode';
 import { useWorldMode } from './utils/worldMode';
 
 function ClassicalAppContent() {
+  useEffect(prefetchLater, []);
   const [currentView, setCurrentView] = useState<ViewMode>(initialUrl.view ?? 'timeline');
   const [selectedComposerId, setSelectedComposerId] = useState<string | null>(
     initialUrl.composer && getComposerById(initialUrl.composer) ? initialUrl.composer : null
@@ -149,18 +174,22 @@ function ClassicalAppContent() {
       </main>
 
       {/* 用語・作曲家・時代のウィキ風ページ（行ったり来たりできる） */}
-      <WikiPanel />
+      <WikiGate />
 
       {/* 再生プレーヤー（曲を再生したときだけ、画面の下に出る） */}
       <AudioPlayerBar onOpenComposer={id => handleSelectComposer(id)} />
 
       {/* Composer Full Profile Modal */}
-      <ComposerModal
-        composer={selectedComposer}
-        year={modalYear}
-        onClose={handleCloseModal}
-        onSelectComposer={handleSelectComposer}
-      />
+      {selectedComposer && (
+        <Suspense fallback={null}>
+          <ComposerModal
+            composer={selectedComposer}
+            year={modalYear}
+            onClose={handleCloseModal}
+            onSelectComposer={handleSelectComposer}
+          />
+        </Suspense>
+      )}
     </div>
   );
 }

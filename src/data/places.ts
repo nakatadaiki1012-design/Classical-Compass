@@ -21,6 +21,9 @@ import { PLACES_STORIES_19 } from './placesStories19';
 import { PLACES_STORIES_20 } from './placesStories20';
 import { PLACES_STORIES_21 } from './placesStories21';
 import { PLACES_STORIES_22 } from './placesStories22';
+import { PLACES_STORIES_23 } from './placesStories23';
+import { PLACES_STORIES_24 } from './placesStories24';
+import { PLACES_STORIES_25 } from './placesStories25';
 
 const BASE_PLACES: Record<string, Place> = {
   // イタリア
@@ -147,7 +150,10 @@ export const PLACE_PARTS: Parts<Place> = {
   'placesStories19.ts': PLACES_STORIES_19,
   'placesStories20.ts': PLACES_STORIES_20,
   'placesStories21.ts': PLACES_STORIES_21,
-  'placesStories22.ts': PLACES_STORIES_22
+  'placesStories22.ts': PLACES_STORIES_22,
+  'placesStories23.ts': PLACES_STORIES_23,
+  'placesStories24.ts': PLACES_STORIES_24,
+  'placesStories25.ts': PLACES_STORIES_25
 };
 
 /** 作曲家の滞在地・旅行先（追加分も含む全体） */

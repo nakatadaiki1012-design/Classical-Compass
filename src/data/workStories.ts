@@ -18,6 +18,9 @@ import { WORK_STORIES_12 } from './workStories12';
 import { WORK_STORIES_13 } from './workStories13';
 import { WORK_STORIES_14 } from './workStories14';
 import { WORK_STORIES_15 } from './workStories15';
+import { WORK_STORIES_16 } from './workStories16';
+import { WORK_STORIES_17 } from './workStories17';
+import { WORK_STORIES_18 } from './workStories18';
 
 /**
  * 「名曲の物語」：曲が生まれ、広まり、今に伝わるまでの物語。
@@ -520,7 +523,10 @@ export const WORK_STORY_PARTS: Parts<WrittenChapter[]> = {
   'workStories12.ts': WORK_STORIES_12,
   'workStories13.ts': WORK_STORIES_13,
   'workStories14.ts': WORK_STORIES_14,
-  'workStories15.ts': WORK_STORIES_15
+  'workStories15.ts': WORK_STORIES_15,
+  'workStories16.ts': WORK_STORIES_16,
+  'workStories17.ts': WORK_STORIES_17,
+  'workStories18.ts': WORK_STORIES_18
 };
 
 /** すべての名曲の物語 */

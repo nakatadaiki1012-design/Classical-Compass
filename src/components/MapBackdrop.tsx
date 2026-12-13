@@ -62,6 +62,11 @@ const MapBackdropBase: React.FC<Props> = ({ sc, k, labelSc = sc, reserved }) => 
           key={`m${i}`}
           x={l.x}
           y={l.y}
+          data-inv=""
+          data-ax={l.x}
+          data-ay={l.y}
+          data-s={1}
+          data-back="1"
           textAnchor="middle"
           fontSize={l.size}
           fontWeight={l.st.weight}

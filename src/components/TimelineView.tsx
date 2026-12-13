@@ -1,3 +1,4 @@
+import { YearSlider } from './YearSlider';
 import React, { useState, useRef, useEffect, useMemo, useCallback } from 'react';
 import { yearText, yearTick } from '../utils/yearLabel';
 import { Composer, Composition, EraId } from '../types';
@@ -510,15 +511,7 @@ export const TimelineView: React.FC<TimelineViewProps> = ({ onSelectComposer: on
             >
               −1
             </button>
-            <input
-              type="range"
-              min={MIN_YEAR}
-              max={MAX_YEAR}
-              value={focalYear}
-              onChange={e => scrollToYear(parseInt(e.target.value, 10))}
-              className="flex-1 h-2.5 bg-[#1f1812] accent-[#c99738] rounded-lg cursor-pointer"
-              aria-label="年代"
-            />
+            <YearSlider year={focalYear} onChange={scrollToYear} className="h-2.5 bg-[#1f1812]" showTicks />
             <button
               onClick={() => scrollToYear(Math.max(MIN_YEAR, Math.min(MAX_YEAR, focalYear + 1)))}
               className="px-2 py-1 rounded bg-[#1e1711] hover:bg-[#2b2118] border border-[#3d3021] text-[#bdb1a1] hover:text-[#f5ebd9] text-xs font-mono transition-colors shrink-0"

@@ -131,3 +131,8 @@ html[data-theme="light"] iframe {
 html[data-theme="light"] .emoji {
   filter: hue-rotate(180deg) invert(1);
 }
+
+/* 地図を動かしている間は、写真のまわりの光の点滅を止める（毎コマの描き直しを減らす） */
+.map-moving .animate-pulse {
+  animation-play-state: paused;
+}

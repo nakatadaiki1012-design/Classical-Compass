@@ -154,7 +154,8 @@ const StoryMap: React.FC<{ composer: Composer; chapters: StoryChapter[]; index: 
         className="w-full h-full block"
         aria-label={`${composer.shortName}の足どりの地図`}
       >
-        <MapLand sc={s} idPrefix="story" />
+        {/* 倍率は段階的に丸めて渡す（カメラが動く間、海と陸を毎回描き直さないように） */}
+        <MapLand sc={2 ** (Math.round(Math.log2(s) * 3) / 3)} idPrefix="story" />
         <MapBackdrop sc={s} labelSc={Math.min(boost, 1.5) / cam.k} k={cam.k} />
 
         {/* これまでの足どり */}

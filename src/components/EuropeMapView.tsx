@@ -1,10 +1,11 @@
-import React, { useState, useMemo, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useMemo, useEffect, useLayoutEffect, useRef, useCallback } from 'react';
 import { yearText, yearTick } from '../utils/yearLabel';
 import { COMPOSERS, getVisibleComposers } from '../data/composers';
 import { EUROPEAN_CITIES } from '../data/cities';
 import { ERAS, getEraById } from '../data/eras';
 import { MapBackdrop } from './MapBackdrop';
 import { MapLand } from './MapLand';
+import { YearSlider } from './YearSlider';
 import { ComposerPortrait } from './ComposerPortrait';
 import { MapPersonPopup } from './MapPersonPopup';
 import { useBackClose } from '../utils/backStack';
@@ -207,6 +208,29 @@ export const EuropeMapView: React.FC<EuropeMapViewProps> = ({ onSelectComposer, 
     };
   };
 
+  /** 端を越えた分は、ゴムのように少しだけ動く（離すと戻る） */
+  const elastic = (v: { k: number; vx: number; vy: number }) => {
+    const c = clampView(v);
+    const rubber = (over: number, limit: number) => (limit * over) / (limit + Math.abs(over));
+    const kk = v.k < 1 ? 1 - rubber(1 - v.k, 0.25) : v.k > MAX_K ? MAX_K + rubber(v.k - MAX_K, MAX_K * 0.25) : v.k;
+    const cc = clampView({ ...v, k: kk });
+    const lim = 60 / kk;
+    return {
+      k: kk,
+      vx: cc.vx + rubber(v.vx - c.vx + (c.vx - cc.vx), lim),
+      vy: cc.vy + rubber(v.vy - c.vy + (c.vy - cc.vy), lim)
+    };
+  };
+  /** 動かしている間、逆向きに縮める要素の印（ax, ay = 基準の点、s = いつもの倍率、back = 基準の点のまわりで縮める形か） */
+  const invAttrs = (ax: number, ay: number, s: number, back: boolean) => ({
+    'data-inv': '',
+    'data-ax': ax,
+    'data-ay': ay,
+    'data-s': s,
+    'data-t': back ? (s === 1 ? '' : `translate(${ax} ${ay}) scale(${s}) translate(${-ax} ${-ay})`) : `translate(${ax} ${ay}) scale(${s})`,
+    ...(back ? { 'data-back': '1' } : {})
+  });
+
   /** その年に地図の上にいる人たちが画面に収まるよう、拡大して中央に寄せる */
   const fitToPeople = useCallback(() => {
     const pts: [number, number][] = [];
@@ -216,7 +240,7 @@ export const EuropeMapView: React.FC<EuropeMapViewProps> = ({ onSelectComposer, 
       pts.push(projectGeoToSvg(where.place.lon, where.place.lat));
     });
     if (pts.length === 0) {
-      setView({ k: 1, vx: 0, vy: 0 });
+      glideTo({ k: 1, vx: 0, vy: 0 });
       return;
     }
     const xs = pts.map(p => p[0]);
@@ -229,7 +253,7 @@ export const EuropeMapView: React.FC<EuropeMapViewProps> = ({ onSelectComposer, 
     const k = Math.min(2.4, MAX_K, (SVG_W + EXTRA_W) / w, SVG_H / h);
     const cx = (Math.max(...xs) + Math.min(...xs)) / 2;
     const cy = (Math.max(...ys) + Math.min(...ys)) / 2;
-    setView(clampView({ k, vx: cx - SVG_W / k / 2, vy: cy - SVG_H / k / 2 }));
+    glideTo({ k, vx: cx - SVG_W / k / 2, vy: cy - SVG_H / k / 2 });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeComposers, currentYear, EXTRA_W]);
 
@@ -244,7 +268,8 @@ export const EuropeMapView: React.FC<EuropeMapViewProps> = ({ onSelectComposer, 
   /** 画面上の点（clientX/Y）を中心に、倍率を factor 倍にする */
   const zoomAt = (factor: number, clientX?: number, clientY?: number) => {
     const el = svgRef.current;
-    const cur = viewRef.current;
+    // ふわっと動いている途中に押したときは、その途中の位置から続ける
+    const cur = animRef.current && liveRef.current ? liveRef.current : viewRef.current;
     const nk = Math.min(MAX_K, Math.max(1, cur.k * factor));
     if (!el) {
       setView(clampView({ ...cur, k: nk }));
@@ -255,7 +280,7 @@ export const EuropeMapView: React.FC<EuropeMapViewProps> = ({ onSelectComposer, 
     const fy = clientY === undefined ? 0.5 : (clientY - rect.top) / rect.height;
     const wx = viewLeft(cur) + fx * viewWidth(cur.k);
     const wy = cur.vy + fy * (SVG_H / cur.k);
-    setView(clampView({ k: nk, vx: wx - fx * viewWidth(nk) + EXTRA_W / (2 * nk), vy: wy - fy * (SVG_H / nk) }));
+    glideTo({ k: nk, vx: wx - fx * viewWidth(nk) + EXTRA_W / (2 * nk), vy: wy - fy * (SVG_H / nk) }, 300);
   };
 
   // ---- 指やマウスで動かしている最中の「仮の表示範囲」 ----
@@ -268,11 +293,14 @@ export const EuropeMapView: React.FC<EuropeMapViewProps> = ({ onSelectComposer, 
   const viewBoxOf = (v: View) => `${viewLeft(v)} ${v.vy} ${viewWidth(v.k)} ${SVG_H / v.k}`;
   const curView = () => liveRef.current ?? viewRef.current;
   const showLive = (v: View) => {
-    liveRef.current = clampView(v);
+    liveRef.current = elastic(v);
     if (rafRef.current) return;
     rafRef.current = requestAnimationFrame(() => {
       rafRef.current = 0;
-      if (liveRef.current && svgRef.current) svgRef.current.setAttribute('viewBox', viewBoxOf(liveRef.current));
+      if (liveRef.current && svgRef.current) {
+        svgRef.current.setAttribute('viewBox', viewBoxOf(liveRef.current));
+        applyInverse(liveRef.current);
+      }
     });
   };
   const commitLive = () => {
@@ -280,8 +308,153 @@ export const EuropeMapView: React.FC<EuropeMapViewProps> = ({ onSelectComposer, 
     if (rafRef.current) cancelAnimationFrame(rafRef.current);
     rafRef.current = 0;
     const v = liveRef.current;
+    if (v) {
+      // 端を越えて引っぱっていたときは、ふわっと戻す
+      const c = clampView(v);
+      if (Math.abs(c.k - v.k) > 1e-4 || Math.abs(c.vx - v.vx) > 0.5 || Math.abs(c.vy - v.vy) > 0.5) {
+        glideTo(c, 280);
+        return;
+      }
+    }
     liveRef.current = null;
-    if (v) setView(v);
+    if (v) setView(clampView(v));
+  };
+
+  // ---- 動かしている最中も、写真・札・地名の大きさを画面の上で変えない ----
+  // 拡大の途中は地図ごと大きくなるので、印の付いた要素（data-inv）だけを逆向きに縮める。指を離して確定したら元に戻す。
+  // 対象の要素は、動かし始めに一度だけ集めておく（毎コマ探すと重い）
+  const invCacheRef = useRef<{ el: SVGGraphicsElement; ax: number; ay: number; s: number; back: boolean }[] | null>(null);
+  const lastInvRef = useRef(1);
+  const applyInverse = (live: View) => {
+    const svg = svgRef.current;
+    if (!svg) return;
+    const inv = viewRef.current.k / live.k;
+    if (!invCacheRef.current) {
+      invCacheRef.current = [...svg.querySelectorAll<SVGGraphicsElement>('[data-inv]')].map(el => ({
+        el,
+        ax: Number(el.dataset.ax),
+        ay: Number(el.dataset.ay),
+        s: Number(el.dataset.s),
+        back: !!el.dataset.back
+      }));
+      lastInvRef.current = 1;
+      // 動かしている間は、写真のまわりの光の点滅を止める（毎コマの描き直しを減らす）
+      svg.classList.add('map-moving');
+    }
+    // 移動だけ（倍率が変わらない）なら、書き換えない
+    if (Math.abs(inv - lastInvRef.current) < 1e-4) return;
+    lastInvRef.current = inv;
+    for (const { el, ax, ay, s, back } of invCacheRef.current) {
+      const ss = s * inv;
+      el.setAttribute('transform', back ? `translate(${ax} ${ay}) scale(${ss}) translate(${-ax} ${-ay})` : `translate(${ax} ${ay}) scale(${ss})`);
+    }
+  };
+  // 確定して描き直したら、書き換えた大きさを React の値に戻す
+  useLayoutEffect(() => {
+    const svg = svgRef.current;
+    if (!svg || liveRef.current || !invCacheRef.current) return;
+    invCacheRef.current = null;
+    svg.querySelectorAll<SVGGraphicsElement>('[data-inv]').forEach(el => {
+      const t = el.dataset.t;
+      if (t) el.setAttribute('transform', t);
+      else el.removeAttribute('transform');
+    });
+    svg.classList.remove('map-moving');
+  });
+
+  // ---- なめらかな動き：拡大ボタン・ダブルタップ・「全体」などは、ふわっと移動する。指を離した後は惰性で少し流れる ----
+  const animRef = useRef(0);
+  const stopAnim = () => {
+    if (animRef.current) cancelAnimationFrame(animRef.current);
+    animRef.current = 0;
+  };
+  /** すぐに表示範囲を書き換える（React の再描画なし） */
+  const applyLive = (v: View) => {
+    liveRef.current = elastic(v);
+    svgRef.current?.setAttribute('viewBox', viewBoxOf(liveRef.current));
+    applyInverse(liveRef.current);
+  };
+  /** 目標の表示範囲へ、なめらかに移動・拡大する */
+  const glideTo = (target: View, duration = 420) => {
+    stopAnim();
+    window.clearTimeout(commitTimerRef.current);
+    const from = curView();
+    const to = clampView(target);
+    if (!svgRef.current || (Math.abs(from.k - to.k) < 1e-3 && Math.abs(from.vx - to.vx) < 0.5 && Math.abs(from.vy - to.vy) < 0.5)) {
+      setView(to);
+      return;
+    }
+    // 見えている範囲の中心を直線で、倍率は掛け算でなめらかに変える（拡大・縮小の速さが一定に見える）
+    const c0 = { x: from.vx + SVG_W / (2 * from.k), y: from.vy + SVG_H / (2 * from.k) };
+    const c1 = { x: to.vx + SVG_W / (2 * to.k), y: to.vy + SVG_H / (2 * to.k) };
+    const ease = (t: number) => 1 - Math.pow(1 - t, 3);
+    const start = performance.now();
+    const step = (now: number) => {
+      const t = Math.min(1, (now - start) / duration);
+      const e = ease(t);
+      const kk = from.k * Math.pow(to.k / from.k, e);
+      const cx = c0.x + (c1.x - c0.x) * e;
+      const cy = c0.y + (c1.y - c0.y) * e;
+      applyLive({ k: kk, vx: cx - SVG_W / (2 * kk), vy: cy - SVG_H / (2 * kk) });
+      if (t < 1) animRef.current = requestAnimationFrame(step);
+      else {
+        animRef.current = 0;
+        liveRef.current = to;
+        commitLive();
+      }
+    };
+    animRef.current = requestAnimationFrame(step);
+  };
+  /** 指やマウスを離したときの速さ（画面の px／ミリ秒）で、惰性で少し流してから止める */
+  const fling = (vxPx: number, vyPx: number) => {
+    stopAnim();
+    const rect = svgRef.current?.getBoundingClientRect();
+    if (!rect || Math.hypot(vxPx, vyPx) < 0.15) {
+      commitLive();
+      return;
+    }
+    let vX = Math.max(-4, Math.min(4, vxPx));
+    let vY = Math.max(-4, Math.min(4, vyPx));
+    let last = performance.now();
+    const step = (now: number) => {
+      const dt = Math.min(40, now - last);
+      last = now;
+      const v = curView();
+      applyLive({
+        k: v.k,
+        vx: v.vx - ((vX * dt) / rect.width) * viewWidth(v.k),
+        vy: v.vy - ((vY * dt) / rect.height) * (SVG_H / v.k)
+      });
+      const decay = Math.pow(0.94, dt / 16);
+      vX *= decay;
+      vY *= decay;
+      if (Math.hypot(vX, vY) > 0.02) animRef.current = requestAnimationFrame(step);
+      else {
+        animRef.current = 0;
+        commitLive();
+      }
+    };
+    animRef.current = requestAnimationFrame(step);
+  };
+  /** 動かしている間の速さを測る（最後の 100 ミリ秒ほど） */
+  const makeTracker = () => {
+    const pts: { t: number; x: number; y: number }[] = [];
+    return {
+      add(x: number, y: number) {
+        const t = performance.now();
+        pts.push({ t, x, y });
+        while (pts.length > 2 && t - pts[0].t > 100) pts.shift();
+      },
+      velocity() {
+        if (pts.length < 2) return { x: 0, y: 0 };
+        const a = pts[0];
+        const b = pts[pts.length - 1];
+        // 止めてから離した（最後に動いてから時間がたった）ときは流さない
+        if (performance.now() - b.t > 60) return { x: 0, y: 0 };
+        const dt = Math.max(1, b.t - a.t);
+        return { x: (b.x - a.x) / dt, y: (b.y - a.y) / dt };
+      }
+    };
   };
   /** 画面上の点（clientX/Y）が地図のどこに当たるか */
   const worldAt = (v: View, clientX: number, clientY: number) => {
@@ -296,14 +469,18 @@ export const EuropeMapView: React.FC<EuropeMapViewProps> = ({ onSelectComposer, 
     const rect = svgRef.current!.getBoundingClientRect();
     const fx = (clientX - rect.left) / rect.width;
     const fy = (clientY - rect.top) / rect.height;
-    const kk = Math.min(MAX_K, Math.max(1, nk));
+    // ピンチの途中は端を少し越えられる（elastic で弱められ、離すと戻る）
+    const kk = Math.min(MAX_K * 1.5, Math.max(0.6, nk));
     return { k: kk, vx: wx - fx * viewWidth(kk) + EXTRA_W / (2 * kk), vy: wy - fy * (SVG_H / kk) };
   };
 
   // マウスでドラッグして動かす（拡大しているときだけ）
   const handleMapMouseDown = (e: React.MouseEvent) => {
     if (viewRef.current.k <= 1 || !svgRef.current) return;
+    stopAnim();
     const start = { x: e.clientX, y: e.clientY, ...curView() };
+    const track = makeTracker();
+    track.add(e.clientX, e.clientY);
     const rect = svgRef.current.getBoundingClientRect();
     didPanRef.current = false;
     const onMove = (ev: MouseEvent) => {
@@ -311,6 +488,7 @@ export const EuropeMapView: React.FC<EuropeMapViewProps> = ({ onSelectComposer, 
       const dy = ev.clientY - start.y;
       if (!didPanRef.current && Math.hypot(dx, dy) < 4) return;
       didPanRef.current = true;
+      track.add(ev.clientX, ev.clientY);
       showLive({
         k: start.k,
         vx: start.vx - (dx / rect.width) * viewWidth(start.k),
@@ -320,7 +498,10 @@ export const EuropeMapView: React.FC<EuropeMapViewProps> = ({ onSelectComposer, 
     const onUp = () => {
       window.removeEventListener('mousemove', onMove);
       window.removeEventListener('mouseup', onUp);
-      commitLive();
+      if (didPanRef.current) {
+        const v = track.velocity();
+        fling(v.x, v.y);
+      } else commitLive();
       window.setTimeout(() => (didPanRef.current = false), 0);
     };
     window.addEventListener('mousemove', onMove);
@@ -336,6 +517,7 @@ export const EuropeMapView: React.FC<EuropeMapViewProps> = ({ onSelectComposer, 
     let pinch: { d0: number; k0: number; wx: number; wy: number } | null = null;
     // 1本指の移動：開始時の指の位置と、そのときの表示範囲
     let pan: { x: number; y: number; v: View } | null = null;
+    let track = makeTracker();
     let lastTap = { t: 0, x: 0, y: 0 };
     let tapStart: { t: number; x: number; y: number } | null = null;
     const dist = (t: TouchList) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
@@ -350,9 +532,16 @@ export const EuropeMapView: React.FC<EuropeMapViewProps> = ({ onSelectComposer, 
     };
     const startPan = (t: Touch) => {
       pan = { x: t.clientX, y: t.clientY, v: curView() };
+      track = makeTracker();
+      track.add(t.clientX, t.clientY);
     };
     const onStart = (e: TouchEvent) => {
       window.clearTimeout(commitTimerRef.current);
+      // ふわっと動いている途中なら、その場で止めて指に従う
+      if (animRef.current) {
+        stopAnim();
+        if (liveRef.current) commitLive();
+      }
       if (e.touches.length >= 2) {
         tapStart = null;
         startPinch(e.touches);
@@ -376,6 +565,7 @@ export const EuropeMapView: React.FC<EuropeMapViewProps> = ({ onSelectComposer, 
         e.preventDefault();
         didPanRef.current = true;
         tapStart = null;
+        track.add(t.clientX, t.clientY);
         const rect = el.getBoundingClientRect();
         showLive({
           k: pan.v.k,
@@ -399,9 +589,13 @@ export const EuropeMapView: React.FC<EuropeMapViewProps> = ({ onSelectComposer, 
         else pan = null;
         return;
       }
+      const wasPanning = !!pan && didPanRef.current;
       pinch = null;
       pan = null;
-      commitLive();
+      if (wasPanning) {
+        const v = track.velocity();
+        fling(v.x, v.y);
+      } else commitLive();
       // ダブルタップで拡大（人物の写真の上は除く：写真はタップで説明を開くため）
       const t = e.changedTouches[0];
       const onPerson = (e.target as Element | null)?.closest?.('foreignObject, [data-person]');
@@ -411,7 +605,7 @@ export const EuropeMapView: React.FC<EuropeMapViewProps> = ({ onSelectComposer, 
           e.preventDefault();
           const v = curView();
           const w = worldAt(v, t.clientX, t.clientY);
-          setView(clampView(viewPutting(v.k >= MAX_K - 0.01 ? 1 : v.k * 2, w.x, w.y, t.clientX, t.clientY)));
+          glideTo(viewPutting(v.k >= MAX_K - 0.01 ? 1 : v.k * 2, w.x, w.y, t.clientX, t.clientY), 320);
           lastTap = { t: 0, x: 0, y: 0 };
         } else {
           lastTap = { t: now, x: t.clientX, y: t.clientY };
@@ -423,6 +617,7 @@ export const EuropeMapView: React.FC<EuropeMapViewProps> = ({ onSelectComposer, 
     const onWheel = (e: WheelEvent) => {
       if (!e.ctrlKey) return;
       e.preventDefault();
+      stopAnim();
       const v = curView();
       const w = worldAt(v, e.clientX, e.clientY);
       showLive(viewPutting(v.k * Math.exp(-e.deltaY * 0.01), w.x, w.y, e.clientX, e.clientY));
@@ -442,6 +637,7 @@ export const EuropeMapView: React.FC<EuropeMapViewProps> = ({ onSelectComposer, 
       el.removeEventListener('wheel', onWheel);
       window.clearTimeout(commitTimerRef.current);
       if (rafRef.current) cancelAnimationFrame(rafRef.current);
+      stopAnim();
     };
     // 枠の大きさ（EXTRA_W）が変わったら作り直す
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -806,14 +1002,7 @@ export const EuropeMapView: React.FC<EuropeMapViewProps> = ({ onSelectComposer, 
           >
             −1
           </button>
-          <input
-            type="range"
-            min={-600}
-            max={2030}
-            value={currentYear}
-            onChange={e => setCurrentYear(parseInt(e.target.value, 10))}
-            className="flex-1 min-w-0 h-2 bg-[#2a241c] accent-[#c99738] rounded-lg cursor-pointer transition-all"
-          />
+          <YearSlider year={currentYear} onChange={setCurrentYear} className="h-2 bg-[#2a241c]" />
           <button
             onClick={() => setCurrentYear(y => Math.max(-600, Math.min(2030, y + 1)))}
             className="px-1.5 py-0.5 rounded bg-[#1e1711] hover:bg-[#2b2118] border border-[#3d3021] text-[#bdb1a1] hover:text-[#f5ebd9] text-[11px] font-mono shrink-0"
@@ -958,7 +1147,7 @@ export const EuropeMapView: React.FC<EuropeMapViewProps> = ({ onSelectComposer, 
 
             {/* 主な都市の点と名前（名前どうしが重ならない位置に置き、置けなければ点だけ） */}
             {cityLabels.map(c => (
-              <g key={c.id} className="opacity-80 pointer-events-none max-md:hidden">
+              <g key={c.id} className="opacity-80 pointer-events-none max-md:hidden" {...invAttrs(c.x, c.y, 1, true)}>
                 <circle cx={c.x} cy={c.y} r={2.5 * sc} fill="#9c8e7d" />
                 {c.label && (
                   <text
@@ -1057,6 +1246,7 @@ export const EuropeMapView: React.FC<EuropeMapViewProps> = ({ onSelectComposer, 
                 <g
                   key={composer.id}
                   transform={offMap ? `translate(${vx} ${vy}) scale(${sc})` : `translate(${x} ${y}) scale(${sc}) translate(${-x} ${-y})`}
+                  {...(offMap ? {} : invAttrs(x, y, sc, true))}
                   onClick={() => handlePinClick(composer.id)}
                   onMouseEnter={e => {
                     setHoveredComposerId(composer.id);
@@ -1216,7 +1406,7 @@ export const EuropeMapView: React.FC<EuropeMapViewProps> = ({ onSelectComposer, 
 
             {/* 同じ都市に何人もいて、名前を出す場所がないとき：都市名と人数（名前は写真をタップ） */}
             {groupLabels.map(g => (
-              <g key={`gl-${g.text}-${g.x}`} transform={`translate(${g.x} ${g.y}) scale(${sc})`} className="pointer-events-none">
+              <g key={`gl-${g.text}-${g.x}`} transform={`translate(${g.x} ${g.y}) scale(${sc})`} {...invAttrs(g.x, g.y, sc, false)} className="pointer-events-none">
                 <rect
                   x={-(([...g.text].reduce((w, ch) => w + (/[\x00-\x7F]/.test(ch) ? 0.6 : 1) * 11, 0)) + 12) / 2}
                   y={-8.5}
@@ -1245,6 +1435,7 @@ export const EuropeMapView: React.FC<EuropeMapViewProps> = ({ onSelectComposer, 
                   <g
                     key={`cl-card-${c.id}`}
                     transform={`translate(${c.x} ${c.y}) scale(${sc * popupZoom})`}
+                    {...invAttrs(c.x, c.y, sc * popupZoom, false)}
                     className="cursor-pointer"
                     onClick={() => setExpandedCluster(c.id)}
                   >
@@ -1259,7 +1450,7 @@ export const EuropeMapView: React.FC<EuropeMapViewProps> = ({ onSelectComposer, 
                 );
               }
               return (
-                <g key={`cl-card-${c.id}`} transform={`translate(${c.x} ${c.y}) scale(${sc * popupZoom})`}>
+                <g key={`cl-card-${c.id}`} transform={`translate(${c.x} ${c.y}) scale(${sc * popupZoom})`} {...invAttrs(c.x, c.y, sc * popupZoom, false)}>
                   <rect filter="url(#pinShadow)" x={-W / 2} y={-H / 2} width={W} height={H} rx="10" fill="#14110e" stroke="#e6b95c" strokeWidth="1.4" opacity="0.96" />
                   {/* 見出し（小さい地図では、タップするとたたむ） */}
                   <g className={smallMap ? 'cursor-pointer' : undefined} onClick={() => smallMap && setExpandedCluster(null)}>
@@ -1350,7 +1541,7 @@ export const EuropeMapView: React.FC<EuropeMapViewProps> = ({ onSelectComposer, 
             </button>
             {k > 1 && (
               <button
-                onClick={() => setView({ k: 1, vx: 0, vy: 0 })}
+                onClick={() => glideTo({ k: 1, vx: 0, vy: 0 })}
                 className="w-8 h-8 rounded bg-[#241f19]/90 border border-[#3d362e] text-[#bdb1a1] text-[10px] font-bold hover:bg-[#382f23]"
                 aria-label="全体に戻す"
               >
